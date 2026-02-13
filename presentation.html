@@ -1,0 +1,718 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>VMMS - Material Management Presentation</title>
+    <!-- Google Fonts -->
+    <link
+        href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&family=Inter:wght@300;400;600&display=swap"
+        rel="stylesheet">
+    <!-- Bootstrap Icons -->
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+    <!-- Animate.css -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css" />
+    <style>
+        :root {
+            --primary: #0C7C92;
+            --primary-dark: #085d6e;
+            --secondary: #16284F;
+            --accent: #6EC9C4;
+            --text-main: #1e293b;
+            --text-muted: #64748b;
+            --white: #ffffff;
+            --glass: rgba(255, 255, 255, 0.85);
+            --glass-border: rgba(255, 255, 255, 0.4);
+            --shadow-premium: 0 20px 50px rgba(0, 0, 0, 0.15);
+            --gradient-main: linear-gradient(135deg, #0C7C92 0%, #16284F 100%);
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Outfit', sans-serif;
+            background-color: #0f172a;
+            color: var(--text-main);
+            overflow: hidden;
+        }
+
+        /* Background Animation */
+        .bg-animated {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: var(--gradient-main);
+            overflow: hidden;
+        }
+
+        .bg-animated::before {
+            content: '';
+            position: absolute;
+            width: 150%;
+            height: 150%;
+            background: radial-gradient(circle, rgba(110, 201, 196, 0.15) 0%, transparent 70%);
+            top: -25%;
+            left: -25%;
+            animation: rotate 20s linear infinite;
+        }
+
+        @keyframes rotate {
+            from {
+                transform: rotate(0deg);
+            }
+
+            to {
+                transform: rotate(360deg);
+            }
+        }
+
+        .presentation-container {
+            width: 100vw;
+            height: 100vh;
+            position: relative;
+        }
+
+        .slide {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            padding: 2rem;
+            opacity: 0;
+            visibility: hidden;
+            transition: all 1s cubic-bezier(0.4, 0, 0.2, 1);
+            transform: scale(0.95) translateY(30px);
+        }
+
+        .slide.active {
+            opacity: 1;
+            visibility: visible;
+            transform: scale(1) translateY(0);
+        }
+
+        /* Premium Card */
+        .premium-card {
+            background: var(--glass);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid var(--glass-border);
+            border-radius: 3rem;
+            padding: 4rem;
+            width: 90%;
+            max-width: 1300px;
+            height: 85vh;
+            box-shadow: var(--shadow-premium);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* Title Slide Specific */
+        .slide-title .premium-card {
+            background: transparent;
+            border: none;
+            box-shadow: none;
+            text-align: center;
+            justify-content: center;
+            color: white;
+        }
+
+        .logo-container {
+            width: 180px;
+            height: 180px;
+            background: white;
+            border-radius: 2rem;
+            padding: 1.5rem;
+            margin: 0 auto 2.5rem;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.3);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .logo-container img {
+            max-width: 100%;
+            height: auto;
+            border-radius: 1rem;
+        }
+
+        .slide-title h1 {
+            font-size: 6rem;
+            font-weight: 800;
+            margin-bottom: 0.5rem;
+            letter-spacing: -3px;
+            background: linear-gradient(to bottom, #ffffff, #6EC9C4);
+            -webkit-background-clip: text;
+            background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+
+        .slide-title .subtitle {
+            font-size: 2rem;
+            font-weight: 300;
+            opacity: 0.9;
+            margin-bottom: 3rem;
+        }
+
+        .developer-tag {
+            display: inline-flex;
+            align-items: center;
+            gap: 0.8rem;
+            background: rgba(255, 255, 255, 0.1);
+            padding: 1rem 2.5rem;
+            border-radius: 3rem;
+            border: 1px solid rgba(255, 255, 255, 0.2);
+            font-weight: 600;
+            font-size: 1.1rem;
+        }
+
+        /* Header Styles */
+        .slide-header {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            margin-bottom: 3rem;
+        }
+
+        .icon-box {
+            width: 80px;
+            height: 80px;
+            background: var(--gradient-main);
+            border-radius: 1.5rem;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            color: white;
+            font-size: 2.5rem;
+            box-shadow: 0 10px 20px rgba(12, 124, 146, 0.3);
+        }
+
+        .slide-header h2 {
+            font-size: 3.5rem;
+            font-weight: 800;
+            color: var(--secondary);
+            letter-spacing: -1px;
+        }
+
+        /* Content Layouts */
+        .content-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 3rem;
+            flex: 1;
+        }
+
+        .feature-list {
+            list-style: none;
+            display: flex;
+            flex-direction: column;
+            gap: 1.5rem;
+        }
+
+        .feature-item {
+            background: white;
+            padding: 1.5rem 2rem;
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1.5rem;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.03);
+            transition: all 0.3s ease;
+            border: 1px solid transparent;
+        }
+
+        .feature-item:hover {
+            transform: translateX(15px);
+            border-color: var(--primary);
+            box-shadow: 0 10px 25px rgba(12, 124, 146, 0.1);
+        }
+
+        .feature-item i {
+            font-size: 1.8rem;
+            color: var(--primary);
+        }
+
+        .feature-item h4 {
+            font-size: 1.3rem;
+            font-weight: 700;
+            color: var(--secondary);
+            margin-bottom: 0.2rem;
+        }
+
+        .feature-item p {
+            font-size: 1rem;
+            color: var(--text-muted);
+        }
+
+        /* Steps Layout */
+        .steps-container {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 1.5rem;
+            margin-top: 1rem;
+        }
+
+        .step-card {
+            background: white;
+            padding: 2rem;
+            border-radius: 2rem;
+            position: relative;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.05);
+            border: 1px solid #f1f5f9;
+        }
+
+        .step-num {
+            position: absolute;
+            top: 1.5rem;
+            right: 1.5rem;
+            font-size: 3rem;
+            font-weight: 900;
+            color: rgba(12, 124, 146, 0.08);
+        }
+
+        .step-card i {
+            font-size: 2.5rem;
+            color: var(--primary);
+        }
+
+        .step-card h4 {
+            font-size: 1.4rem;
+            font-weight: 700;
+            color: var(--secondary);
+        }
+
+        .step-card p {
+            font-size: 0.95rem;
+            color: var(--text-muted);
+            line-height: 1.5;
+        }
+
+        /* Navigation */
+        .nav-bar {
+            position: fixed;
+            bottom: 3rem;
+            left: 50%;
+            transform: translateX(-50%);
+            background: rgba(15, 23, 42, 0.8);
+            backdrop-filter: blur(10px);
+            padding: 0.8rem 2rem;
+            border-radius: 4rem;
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            z-index: 1000;
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            box-shadow: 0 10px 30px rgba(0, 0, 0, 0.3);
+        }
+
+        .nav-btn {
+            background: transparent;
+            border: none;
+            color: white;
+            font-size: 1.5rem;
+            cursor: pointer;
+            width: 50px;
+            height: 50px;
+            border-radius: 50%;
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            transition: all 0.3s ease;
+        }
+
+        .nav-btn:hover:not(:disabled) {
+            background: var(--primary);
+            transform: scale(1.1);
+        }
+
+        .nav-btn:disabled {
+            opacity: 0.3;
+            cursor: not-allowed;
+        }
+
+        .progress-dots {
+            display: flex;
+            gap: 0.8rem;
+        }
+
+        .dot {
+            width: 10px;
+            height: 10px;
+            border-radius: 50%;
+            background: rgba(255, 255, 255, 0.2);
+            transition: all 0.3s ease;
+        }
+
+        .dot.active {
+            background: var(--accent);
+            width: 30px;
+            border-radius: 10px;
+        }
+
+        /* Prohibited Items */
+        .prohibited-grid {
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 1.5rem;
+        }
+
+        .prohibited-item {
+            background: #fff1f2;
+            border: 1px solid #fecdd3;
+            padding: 1.5rem;
+            border-radius: 1.5rem;
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            color: #9f1239;
+            font-weight: 600;
+        }
+
+        .prohibited-item i {
+            font-size: 1.5rem;
+        }
+
+        /* Responsive */
+        @media (max-width: 1024px) {
+            .content-grid {
+                grid-template-columns: 1fr;
+            }
+
+            .steps-container {
+                grid-template-columns: 1fr 1fr;
+            }
+
+            .slide-header h2 {
+                font-size: 2.5rem;
+            }
+
+            .slide-title h1 {
+                font-size: 4rem;
+            }
+        }
+    </style>
+</head>
+
+<body>
+
+    <div class="bg-animated"></div>
+
+    <div class="presentation-container">
+
+        <!-- Slide 1: Title -->
+        <div class="slide slide-title active" id="slide1">
+            <div class="premium-card">
+                <div class="logo-container animate__animated animate__zoomIn">
+                    <img src="/home/hayal/Desktop/ITPCVMMS/VMMS/frontend/src/assets/images/android-chrome-512x512-1.jpg"
+                        alt="VMMS Logo">
+                </div>
+                <h1 class="animate__animated animate__fadeInDown">ITPC VMMS</h1>
+                <p class="subtitle animate__animated animate__fadeInUp">Visitor & Material Management System</p>
+                <div class="developer-tag animate__animated animate__fadeIn animate__delay-1s">
+                    <i class="bi bi-code-slash"></i>
+                    Developed by ITPC Software Development Team
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 2: Aim of the System -->
+        <div class="slide" id="slide2">
+            <div class="premium-card">
+                <div class="slide-header">
+                    <div class="icon-box"><i class="bi bi-shield-check"></i></div>
+                    <h2>Aim of the System</h2>
+                </div>
+                <div class="content-grid">
+                    <ul class="feature-list">
+                        <li class="feature-item animate__animated animate__fadeInLeft">
+                            <i class="bi bi-safe2"></i>
+                            <div>
+                                <h4>Asset Protection</h4>
+                                <p>Prevent unauthorized removal of company or tenant property through strict gate
+                                    controls.</p>
+                            </div>
+                        </li>
+                        <li class="feature-item animate__animated animate__fadeInLeft animate__delay-1s">
+                            <i class="bi bi-file-earmark-check"></i>
+                            <div>
+                                <h4>Policy Compliance</h4>
+                                <p>Ensure all movements adhere to corporate security policies and government
+                                    regulations.</p>
+                            </div>
+                        </li>
+                        <li class="feature-item animate__animated animate__fadeInLeft animate__delay-2s">
+                            <i class="bi bi-eye"></i>
+                            <div>
+                                <h4>Real-time Visibility</h4>
+                                <p>Instant knowledge of all assets currently on-site or in transit across the IT Park.
+                                </p>
+                            </div>
+                        </li>
+                    </ul>
+                    <ul class="feature-list">
+                        <li class="feature-item animate__animated animate__fadeInRight">
+                            <i class="bi bi-lightning-charge"></i>
+                            <div>
+                                <h4>Operational Efficiency</h4>
+                                <p>Automated digital workflows replace slow, error-prone manual paperwork.</p>
+                            </div>
+                        </li>
+                        <li class="feature-item animate__animated animate__fadeInRight animate__delay-1s">
+                            <i class="bi bi-journal-text"></i>
+                            <div>
+                                <h4>Full Audit Trail</h4>
+                                <p>Comprehensive digital history of every material movement for total accountability.
+                                </p>
+                            </div>
+                        </li>
+                        <li class="feature-item animate__animated animate__fadeInRight animate__delay-2s">
+                            <i class="bi bi-diagram-3"></i>
+                            <div>
+                                <h4>Seamless Integration</h4>
+                                <p>Connecting tenants, management, and security in one unified ecosystem.</p>
+                            </div>
+                        </li>
+                    </ul>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 3: Material Dispense (Exit) -->
+        <div class="slide" id="slide3">
+            <div class="premium-card">
+                <div class="slide-header">
+                    <div class="icon-box"><i class="bi bi-box-arrow-right"></i></div>
+                    <h2>Material Dispense (Exit)</h2>
+                </div>
+                <p style="font-size: 1.3rem; color: var(--text-muted); margin-bottom: 2rem;">How to apply for taking
+                    materials out of the Ethiopian IT Park:</p>
+                <div class="steps-container">
+                    <div class="step-card animate__animated animate__fadeInUp">
+                        <div class="step-num">01</div>
+                        <i class="bi bi-info-circle"></i>
+                        <h4>Basic Info</h4>
+                        <p>Enter company details, schedule (date/time), and vehicle plate number.</p>
+                    </div>
+                    <div class="step-card animate__animated animate__fadeInUp animate__delay-1s">
+                        <div class="step-num">02</div>
+                        <i class="bi bi-list-check"></i>
+                        <h4>Material List</h4>
+                        <p>Add items with category, quantity, and type (Returnable or Non-Returnable).</p>
+                    </div>
+                    <div class="step-card animate__animated animate__fadeInUp animate__delay-2s">
+                        <div class="step-num">03</div>
+                        <i class="bi bi-people"></i>
+                        <h4>Stakeholders</h4>
+                        <p>Provide requester contact info and the internal company approver's name.</p>
+                    </div>
+                    <div class="step-card animate__animated animate__fadeInUp animate__delay-3s">
+                        <div class="step-num">04</div>
+                        <i class="bi bi-send-check"></i>
+                        <h4>Submit</h4>
+                        <p>Review all details and submit for digital approval by IT Park Security.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 4: Material Entry (Tenant) -->
+        <div class="slide" id="slide4">
+            <div class="premium-card">
+                <div class="slide-header">
+                    <div class="icon-box"><i class="bi bi-box-arrow-in-left"></i></div>
+                    <h2>Material Entry (Entry)</h2>
+                </div>
+                <p style="font-size: 1.3rem; color: var(--text-muted); margin-bottom: 2rem;">Simplified
+                    self-registration for tenants bringing materials in:</p>
+                <div class="steps-container" style="grid-template-columns: repeat(3, 1fr);">
+                    <div class="step-card animate__animated animate__fadeInUp">
+                        <div class="step-num">01</div>
+                        <i class="bi bi-building"></i>
+                        <h4>Company Info</h4>
+                        <p>Company name is auto-filled. Just set the entry date and vehicle info.</p>
+                    </div>
+                    <div class="step-card animate__animated animate__fadeInUp animate__delay-1s">
+                        <div class="step-num">02</div>
+                        <i class="bi bi-box-seam"></i>
+                        <h4>Item Details</h4>
+                        <p>Register all materials being brought in for future tracking and exit clearance.</p>
+                    </div>
+                    <div class="step-card animate__animated animate__fadeInUp animate__delay-2s">
+                        <div class="step-num">03</div>
+                        <i class="bi bi-qr-code"></i>
+                        <h4>Digital Pass</h4>
+                        <p>Submit to receive an instant tracking number and entry QR code.</p>
+                    </div>
+                </div>
+                <div
+                    style="margin-top: 3rem; padding: 2rem; background: #f0f9ff; border-radius: 2rem; border: 1px solid #bae6fd;">
+                    <h4 style="color: #0369a1; margin-bottom: 0.5rem;"><i class="bi bi-info-circle-fill me-2"></i>Tenant
+                        Benefit</h4>
+                    <p style="color: #0c4a6e;">Self-registering entry materials ensures you have the necessary
+                        "Returnable" status for easy exit later without additional paperwork.</p>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 5: Tracking & Verification -->
+        <div class="slide" id="slide5">
+            <div class="premium-card">
+                <div class="slide-header">
+                    <div class="icon-box"><i class="bi bi-qr-code-scan"></i></div>
+                    <h2>Tracking & Verification</h2>
+                </div>
+                <div class="content-grid">
+                    <div class="feature-list">
+                        <div class="feature-item">
+                            <i class="bi bi-hash"></i>
+                            <div>
+                                <h4>Unique Tracking ID</h4>
+                                <p>Every request is assigned a permanent tracking number for status monitoring.</p>
+                            </div>
+                        </div>
+                        <div class="feature-item">
+                            <i class="bi bi-envelope-at"></i>
+                            <div>
+                                <h4>Email Notifications</h4>
+                                <p>Automated alerts sent to requesters and security officers at every stage.</p>
+                            </div>
+                        </div>
+                    </div>
+                    <div
+                        style="background: white; border-radius: 2rem; padding: 2rem; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; border: 1px solid #e2e8f0;">
+                        <i class="bi bi-upc-scan"
+                            style="font-size: 5rem; color: var(--primary); margin-bottom: 1rem;"></i>
+                        <h4 style="font-size: 1.8rem; color: var(--secondary); margin-bottom: 1rem;">QR Gate Pass</h4>
+                        <p style="color: var(--text-muted);">Security guards scan the generated QR code at the gate to
+                            instantly verify the material list and log the movement time.</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Slide 7: Live Demo -->
+        <div class="slide" id="slide7">
+            <div class="premium-card" style="text-align: center; align-items: center; justify-content: center;">
+                <div class="icon-box" style="width: 120px; height: 120px; font-size: 4rem; margin-bottom: 2rem;">
+                    <i class="bi bi-play-fill"></i>
+                </div>
+                <h2 style="font-size: 4.5rem; color: var(--secondary); margin-bottom: 1rem;">Ready for Demo?</h2>
+                <p style="font-size: 1.8rem; color: var(--text-muted); margin-bottom: 4rem; max-width: 800px;">
+                    Experience the ITPC VMMS system in action. Click below to proceed to the live login page.
+                </p>
+
+                <button onclick="window.location.href='http://localhost:5173/login'"
+                    style="background: var(--gradient-main); color: white; border: none; padding: 1.5rem 4rem; border-radius: 4rem; font-size: 1.8rem; font-weight: 700; cursor: pointer; display: flex; align-items: center; gap: 1.5rem; box-shadow: 0 15px 35px rgba(12, 124, 146, 0.4); transition: all 0.3s ease;"
+                    onmouseover="this.style.transform='scale(1.05)'; this.style.boxShadow='0 20px 45px rgba(12, 124, 146, 0.5)';"
+                    onmouseout="this.style.transform='scale(1)'; this.style.boxShadow='0 15px 35px rgba(12, 124, 146, 0.4)';">
+                    <i class="bi bi-box-arrow-in-right"></i>
+                    Launch Live System
+                </button>
+
+                <div style="margin-top: 5rem; display: flex; gap: 3rem; opacity: 0.6;">
+                    <div style="text-align: center;">
+                        <i class="bi bi-laptop" style="font-size: 2rem; color: var(--primary);"></i>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Desktop Ready</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <i class="bi bi-tablet" style="font-size: 2rem; color: var(--primary);"></i>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Tablet Optimized</p>
+                    </div>
+                    <div style="text-align: center;">
+                        <i class="bi bi-phone" style="font-size: 2rem; color: var(--primary);"></i>
+                        <p style="font-size: 0.9rem; margin-top: 0.5rem;">Mobile Friendly</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+    </div>
+
+    <div class="nav-bar">
+        <button class="nav-btn" id="prevBtn" disabled><i class="bi bi-arrow-left"></i></button>
+        <div class="progress-dots" id="dotsContainer"></div>
+        <button class="nav-btn" id="nextBtn"><i class="bi bi-arrow-right"></i></button>
+    </div>
+
+    <script>
+        const slides = document.querySelectorAll('.slide');
+        const prevBtn = document.getElementById('prevBtn');
+        const nextBtn = document.getElementById('nextBtn');
+        const dotsContainer = document.getElementById('dotsContainer');
+
+        let currentSlide = 0;
+
+        // Create dots
+        slides.forEach((_, i) => {
+            const dot = document.createElement('div');
+            dot.classList.add('dot');
+            if (i === 0) dot.classList.add('active');
+            dotsContainer.appendChild(dot);
+        });
+
+        const dots = document.querySelectorAll('.dot');
+
+        function updateSlide() {
+            // Ensure currentSlide is within bounds
+            if (currentSlide >= slides.length) currentSlide = slides.length - 1;
+            if (currentSlide < 0) currentSlide = 0;
+
+            slides.forEach((slide, index) => {
+                slide.classList.remove('active');
+                if (index === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+
+            dots.forEach((dot, index) => {
+                dot.classList.remove('active');
+                if (index === currentSlide) {
+                    dot.classList.add('active');
+                }
+            });
+
+            prevBtn.disabled = currentSlide === 0;
+            nextBtn.disabled = currentSlide === slides.length - 1;
+        }
+
+        nextBtn.addEventListener('click', () => {
+            if (currentSlide < slides.length - 1) {
+                currentSlide++;
+                updateSlide();
+            }
+        });
+
+        prevBtn.addEventListener('click', () => {
+            if (currentSlide > 0) {
+                currentSlide--;
+                updateSlide();
+            }
+        });
+
+        document.addEventListener('keydown', (e) => {
+            if (e.key === 'ArrowRight' || e.key === ' ') nextBtn.click();
+            if (e.key === 'ArrowLeft') prevBtn.click();
+        });
+
+        updateSlide();
+    </script>
+</body>
+
+</html>

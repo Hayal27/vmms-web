@@ -1,0 +1,53 @@
+@import "tailwindcss";
+
+
+
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+/* Bootstrap Icons - Fallback and Enhancement */
+.bi {
+  display: inline-block;
+  font-family: 'bootstrap-icons' !important;
+  font-style: normal;
+  font-weight: normal !important;
+  font-variant: normal;
+  text-transform: none;
+  line-height: 1;
+  vertical-align: -0.125em;
+  -webkit-font-smoothing: antialiased;
+  -moz-osx-font-smoothing: grayscale;
+}
+
+/* Ensure Bootstrap Icons are visible */
+i.bi {
+  visibility: visible !important;
+  opacity: 1 !important;
+  display: inline-block !important;
+}
+
+/* Bootstrap Icons size utilities */
+.bi-xs { font-size: 0.75rem; }
+.bi-sm { font-size: 0.875rem; }
+.bi-lg { font-size: 1.25rem; }
+.bi-xl { font-size: 1.5rem; }
+.bi-2x { font-size: 2rem; }
+.bi-3x { font-size: 3rem; }
+
+/* Fallback for when Bootstrap Icons don't load */
+.fallback-icon {
+  display: inline-block;
+  font-family: system-ui, -apple-system, sans-serif;
+  font-weight: bold;
+  text-align: center;
+  line-height: 1;
+  vertical-align: -0.125em;
+}
+
+/* Hide fallback when Bootstrap Icons are loaded */
+@supports (font-family: 'bootstrap-icons') {
+  .fallback-icon {
+    display: none;
+  }
+}

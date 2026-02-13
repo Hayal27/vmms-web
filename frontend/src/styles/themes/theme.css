@@ -1,0 +1,107 @@
+/* Theme Transition Styles */
+.theme-transitioning * {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease !important;
+}
+
+/* Theme-specific root styles */
+.theme-light {
+  color-scheme: light;
+}
+
+.theme-dark {
+  color-scheme: dark;
+}
+
+.theme-blue {
+  color-scheme: light;
+}
+
+.theme-green {
+  color-scheme: light;
+}
+
+.theme-purple {
+  color-scheme: light;
+}
+
+/* Smooth transitions for all theme-aware elements */
+[class*="bg-"], [class*="text-"], [class*="border-"] {
+  transition: background-color 0.3s ease, color 0.3s ease, border-color 0.3s ease;
+}
+
+/* Custom scrollbar for different themes */
+.theme-light ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.theme-light ::-webkit-scrollbar-track {
+  background: #f1f5f9;
+}
+
+.theme-light ::-webkit-scrollbar-thumb {
+  background: #cbd5e1;
+  border-radius: 4px;
+}
+
+.theme-light ::-webkit-scrollbar-thumb:hover {
+  background: #94a3b8;
+}
+
+.theme-dark ::-webkit-scrollbar {
+  width: 8px;
+}
+
+.theme-dark ::-webkit-scrollbar-track {
+  background: #1e293b;
+}
+
+.theme-dark ::-webkit-scrollbar-thumb {
+  background: #475569;
+  border-radius: 4px;
+}
+
+.theme-dark ::-webkit-scrollbar-thumb:hover {
+  background: #64748b;
+}
+
+/* Animation classes for theme transitions */
+@keyframes theme-fade-in {
+  from {
+    opacity: 0;
+    transform: translateY(-10px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+.theme-fade-in {
+  animation: theme-fade-in 0.3s ease-out;
+}
+
+/* Focus styles that adapt to themes */
+.theme-light .focus-ring:focus {
+  outline: 2px solid #3b82f6;
+  outline-offset: 2px;
+}
+
+.theme-dark .focus-ring:focus {
+  outline: 2px solid #60a5fa;
+  outline-offset: 2px;
+}
+
+.theme-blue .focus-ring:focus {
+  outline: 2px solid #2563eb;
+  outline-offset: 2px;
+}
+
+.theme-green .focus-ring:focus {
+  outline: 2px solid #059669;
+  outline-offset: 2px;
+}
+
+.theme-purple .focus-ring:focus {
+  outline: 2px solid #7c3aed;
+  outline-offset: 2px;
+}
