@@ -23,6 +23,7 @@ const dynamicConfigRoutes = require("./routes/dynamicConfigRoutes.js");
 const visitorRoutes = require("./routes/visitorRoutes.js");
 const notificationRoutes = require("./routes/notificationRoutes.js");
 const gatePassRoutes = require("./routes/gatePassRoutes.js");
+const zoneRoutes = require("./routes/zoneRoutes.js");
 
 const authMiddleware = require("./middleware/authMiddleware.js");
 const loggingMiddleware = require("./middleware/loggingMiddleware.js");
@@ -130,6 +131,7 @@ app.use("/api/dynamic-config", dynamicConfigRoutes);
 app.use("/api/visitors", visitorRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/gate-pass", gatePassRoutes);
+app.use("/api/zones", zoneRoutes);
 
 // Direct API Routes (for frontend compatibility)
 app.use("/api", userRoutes); // This allows /api/userrole/1 and /api/profile/1
@@ -163,8 +165,22 @@ app.use((err, req, res, next) => {
 });
 
 // Start Server and Listen on All Network Interfaces
-app.listen(PORT, AppConfig.server.host, () => {
+app.listen(PORT, AppConfig.server.host, async () => {
   console.log(`🚀 VMMS Server running on http://${AppConfig.server.host}:${PORT}`);
   console.log(`📊 Environment: ${AppConfig.server.environment}`);
   console.log(`🏢 Organization: ${AppConfig.organization.name}`);
+  
+  try {
+    const migrateZones = require('./scripts/migrate_zones');
+    await migrateZones();
+  } catch(e) {
+    console.error("Migration script failed to run", e);
+  }
+
+  try {
+    const createAttachmentsTable = require('./create_attachments_table');
+    await createAttachmentsTable();
+  } catch(e) {
+    console.error("Failed to run createAttachmentsTable", e);
+  }
 });

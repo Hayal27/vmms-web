@@ -99,7 +99,7 @@ const UserTable = ({ sidebarState: propSidebarState }) => {
         throw new Error('No authentication token found');
       }
 
-      const response = await Axios.get("http://localhost:5000/api/users", {
+      const response = await Axios.get("https://api.vmms.ethiopianitpark.et/api/users", {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -125,7 +125,7 @@ const UserTable = ({ sidebarState: propSidebarState }) => {
   // Fetch roles from backend
   const fetchRoles = async () => {
     try {
-      const response = await Axios.get("http://localhost:5000/api/roles");
+      const response = await Axios.get("https://api.vmms.ethiopianitpark.et/api/roles");
       console.log("Fetched roles data:", response.data);
 
       // Extract roles array from the response structure
@@ -139,7 +139,7 @@ const UserTable = ({ sidebarState: propSidebarState }) => {
   // Fetch departments from backend
   const fetchDepartments = async () => {
     try {
-      const response = await Axios.get("http://localhost:5000/api/departments");
+      const response = await Axios.get("https://api.vmms.ethiopianitpark.et/api/departments");
       console.log("Fetched departments data:", response.data);
 
       // Extract departments array from the response structure
@@ -153,7 +153,7 @@ const UserTable = ({ sidebarState: propSidebarState }) => {
   // Fetch supervisors from backend
   const fetchSupervisors = async () => {
     try {
-      const response = await Axios.get("http://localhost:5000/api/supervisors");
+      const response = await Axios.get("https://api.vmms.ethiopianitpark.et/api/supervisors");
       console.log("Fetched supervisors data:", response.data);
 
       // Extract supervisors array from the response structure
@@ -178,7 +178,7 @@ const UserTable = ({ sidebarState: propSidebarState }) => {
         return;
       }
 
-      const response = await fetch(`http://localhost:5000/api/users/${user_id}/status`, {
+      const response = await fetch(`https://api.vmms.ethiopianitpark.et/api/users/${user_id}/status`, {
         method: "PUT",
         headers: {
           "Content-type": "application/json",
@@ -240,7 +240,7 @@ const UserTable = ({ sidebarState: propSidebarState }) => {
         return;
       }
 
-      const response = await Axios.put(`http://localhost:5000/api/updateUser/${selectedUser.user_id}`, updateData, {
+      const response = await Axios.put(`https://api.vmms.ethiopianitpark.et/api/updateUser/${selectedUser.user_id}`, updateData, {
         headers: {
           'Authorization': `Bearer ${token}`,
           'Content-Type': 'application/json'
@@ -351,7 +351,7 @@ const UserTable = ({ sidebarState: propSidebarState }) => {
       }
 
       const promises = selectedUsers.map(userId =>
-        Axios.put(`http://localhost:5000/api/users/${userId}/status`, { status: newStatus }, {
+        Axios.put(`https://api.vmms.ethiopianitpark.et/api/users/${userId}/status`, { status: newStatus }, {
           headers: {
             'Authorization': `Bearer ${token}`,
             'Content-Type': 'application/json'

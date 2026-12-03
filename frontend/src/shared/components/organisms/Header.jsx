@@ -1,7 +1,6 @@
 import React, { useEffect, useState } from "react";
 import { Link } from "react-router-dom";
 import { HttpClient } from "../../../infrastructure/api";
-import logo from "../../../assets/images/android-chrome-512x512-1.jpg";
 import { useAuth } from "../../../domains/auth/services/AuthContext";
 import { useTheme } from "../../services/ThemeService";
 import { Config } from "../../../infrastructure/index.js";
@@ -49,7 +48,7 @@ const Header = () => {
       HttpClient
         .get(`/profile/${userId}`)
         .then((res) => {
-          if (res.data && res.data.success) {
+          if (res.data && res.data.success && res.data.avatarUrl) {
             let avatarUrl = res.data.avatarUrl;
             avatarUrl = avatarUrl.replace(/\\/g, '/');
             if (avatarUrl.includes("/uploads/")) {
@@ -237,34 +236,11 @@ const Header = () => {
       <header className={`fixed top-0 left-0 right-0 ${isCompact ? 'h-10 sm:h-12' : 'h-14 sm:h-16 lg:h-20'} ${getThemeClasses('bg', 'backdrop')} backdrop-blur-xl ${getThemeClasses('border', 'primary')}/60 shadow-lg shadow-slate-900/5 z-50 transition-all duration-300`}>
         <div className="flex items-center justify-between h-full px-3 sm:px-4 lg:px-8 max-w-full">
 
-          {/* Left Section - Brand Only */}
-          <div className="flex items-center space-x-2 sm:space-x-3 flex-shrink-0 min-w-0">
-            {/* Enhanced Brand Section */}
-            <Link
-              to="/"
-              className={`group flex items-center space-x-2 sm:space-x-3 ${getThemeClasses('text', 'primary')} hover:${getThemeClasses('text', 'secondary')} no-underline transition-all duration-300 min-w-0`}
-            >
-              <div className="relative flex-shrink-0">
-                <div className="absolute inset-0 bg-gradient-to-br from-blue-500/20 to-indigo-500/20 opacity-0 group-hover:opacity-100 transition-opacity duration-300"></div>
-                <img
-                  src={logo}
-                  alt="ETHITPC Logo"
-                  className={`relative ${isCompact ? 'w-6 h-6 sm:w-8 sm:h-8' : 'w-8 h-8 sm:w-10 sm:h-10 lg:w-12 lg:h-12'} rounded-xl ring-2 ring-white/50 shadow-sm transition-all duration-300`}
-                />
-              </div>
-              <div className={`hidden xs:block min-w-0 ${isCompact ? 'hidden sm:block' : ''}`}>
-                <h1 className={`${isCompact ? 'text-xs sm:text-sm' : 'text-sm sm:text-base lg:text-xl'} font-bold bg-gradient-to-r from-slate-800 via-slate-700 to-slate-600 bg-clip-text text-transparent leading-tight truncate transition-all duration-300`}>
-                  ETHITPC
-                </h1>
-                <p className={`${isCompact ? 'text-xs hidden' : 'text-xs lg:text-sm'} text-slate-500 font-medium -mt-0.5 hidden sm:block truncate transition-all duration-300`}>
-                  {role || "Loading..."}
-                </p>
-              </div>
-            </Link>
-          </div>
+          {/* Left Section removed as branding is now in Sidebar */}
+          <div className="hidden lg:block w-20 flex-shrink-0"></div>
 
           {/* Center Section - Enhanced Search */}
-          <div className={`${isCompact ? 'hidden' : 'hidden lg:flex'} items-center space-x-4 xl:space-x-6 flex-1 justify-center max-w-3xl`}>
+          <div className={`${isCompact ? 'hidden' : 'hidden lg:flex'} items-center space-x-4 xl:space-x-6 flex-1 justify-end max-w-3xl ml-auto`}>
             <div className="relative flex-1 max-w-lg">
               <div className="absolute inset-y-0 left-0 pl-4 flex items-center pointer-events-none">
                 <i className="bi bi-search text-slate-400 text-sm"></i>

@@ -70,6 +70,12 @@ router.get('/:id', verifyToken, (req, res) => tenantController.getTenantById(req
 router.get('/:id/users', verifyToken, (req, res) => tenantController.getTenantUsers(req, res));
 
 /**
+ * POST /api/tenants/:id/users
+ * Add a new staff member to the tenant
+ */
+router.post('/:id/users', verifyToken, (req, res) => tenantController.addTenantStaff(req, res));
+
+/**
  * POST /api/tenants
  * Create new tenant (Admin only - IT Park staff registers tenants)
  */

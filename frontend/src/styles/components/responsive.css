@@ -8,8 +8,9 @@
   --sidebar-width-collapsed: 5rem;
   --sidebar-width-expanded: 20rem;
   --sidebar-width-mobile: 18rem;
-  --transition-smooth: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+  --transition-smooth: all 0.7s cubic-bezier(0.4, 0, 0.2, 1);
   --transition-fast: all 0.2s ease-out;
+  --sidebar-current-width: 20rem;
   --shadow-soft: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --shadow-medium: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
   --shadow-large: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
@@ -17,9 +18,10 @@
 
 /* Base Layout System */
 .main-content {
-  transition: var(--transition-smooth);
+  transition: margin-left 0.7s cubic-bezier(0.4, 0, 0.2, 1), padding-top 0.3s ease;
   min-height: calc(100vh - var(--header-height-mobile));
   padding-top: var(--header-height-mobile);
+  margin-left: var(--sidebar-current-width, 0);
 }
 
 /* Professional Responsive Breakpoints */
@@ -33,7 +35,9 @@
   
   .main-content {
     margin-left: 0 !important;
-    padding: 1rem 0.75rem;
+    padding-inline: 0.75rem;
+    padding-bottom: 1rem;
+    padding-top: calc(var(--header-height-mobile) + 1rem);
     min-height: calc(100vh - var(--header-height-mobile));
   }
   
@@ -89,9 +93,10 @@
   
   .main-content {
     margin-left: 0 !important;
-    padding: 1.25rem 1rem;
+    padding-inline: 1rem;
+    padding-bottom: 1.25rem;
+    padding-top: calc(var(--header-height-tablet) + 1.25rem);
     min-height: calc(100vh - var(--header-height-tablet));
-    padding-top: var(--header-height-tablet);
   }
   
   .tablet-hidden { display: none !important; }
@@ -121,13 +126,14 @@
   
   .main-content {
     margin-left: var(--sidebar-width-collapsed);
-    padding: 1.5rem;
+    padding-inline: 1.5rem;
+    padding-bottom: 1.5rem;
+    padding-top: calc(var(--header-height-tablet) + 1.5rem);
     min-height: calc(100vh - var(--header-height-tablet));
-    padding-top: var(--header-height-tablet);
   }
   
   .main-content.sidebar-expanded {
-    margin-left: var(--sidebar-width-expanded);
+    /* width driven by CSS var now */
   }
   
   .medium-hidden { display: none !important; }
@@ -142,13 +148,14 @@
   
   .main-content {
     margin-left: var(--sidebar-width-expanded);
-    padding: 2rem;
+    padding-inline: 2rem;
+    padding-bottom: 2rem;
+    padding-top: calc(var(--header-height-desktop) + 2rem);
     min-height: calc(100vh - var(--header-height-desktop));
-    padding-top: var(--header-height-desktop);
   }
   
   .main-content.sidebar-collapsed {
-    margin-left: var(--sidebar-width-collapsed);
+    /* width driven by CSS var now */
   }
   
   .desktop-hidden { display: none !important; }
@@ -158,7 +165,9 @@
 /* Extra Large Desktop (1440px+) */
 @media (min-width: 1440px) {
   .main-content {
-    padding: 2.5rem 3rem;
+    padding-inline: 3rem;
+    padding-bottom: 2.5rem;
+    padding-top: calc(var(--header-height-desktop) + 2.5rem);
   }
 }
 

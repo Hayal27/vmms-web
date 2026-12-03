@@ -1,0 +1,44 @@
+[
+  {
+    "id": 1,
+    "name": "Dashboard",
+    "path": "/",
+    "parent_id": null
+  },
+  {
+    "id": 10,
+    "name": "Material Registration",
+    "path": "/materials/register",
+    "parent_id": 7
+  },
+  {
+    "id": 14,
+    "name": "Tenant Profile",
+    "path": "/tenants/:id",
+    "parent_id": 12
+  },
+  {
+    "id": 53,
+    "name": "Tenant Users",
+    "path": "/tenants/:id/users",
+    "parent_id": 12
+  },
+  {
+    "id": 57,
+    "name": "Material Dasboard Tenant",
+    "path": "/material-dashboard-tenant",
+    "parent_id": 7
+  },
+  {
+    "id": 58,
+    "name": "Material Entry Registration-tenant",
+    "path": "/material-registration-tenant",
+    "parent_id": 7
+  },
+  {
+    "id": 59,
+    "name": "My Material Lists",
+    "path": "/materials-list-tenant",
+    "parent_id": 7
+  }
+]

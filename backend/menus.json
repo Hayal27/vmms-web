@@ -1,0 +1,297 @@
+[
+  {
+    "id": 1,
+    "name": "Dashboard",
+    "path": "/"
+  },
+  {
+    "id": 2,
+    "name": "Visitor Management",
+    "path": "/visitors"
+  },
+  {
+    "id": 3,
+    "name": "Visitor Dashboard",
+    "path": "/visitors/dashboard"
+  },
+  {
+    "id": 4,
+    "name": "Pre-Registration",
+    "path": "/visitors/register"
+  },
+  {
+    "id": 5,
+    "name": "Check-In/Out",
+    "path": "/visitors/checkin"
+  },
+  {
+    "id": 6,
+    "name": "Visitors List",
+    "path": "/visitors"
+  },
+  {
+    "id": 7,
+    "name": "Material Management",
+    "path": "/materials"
+  },
+  {
+    "id": 8,
+    "name": "Material Dashboard",
+    "path": "/materials/dashboard"
+  },
+  {
+    "id": 9,
+    "name": "Materials List",
+    "path": "/materials"
+  },
+  {
+    "id": 10,
+    "name": "Material Registration",
+    "path": "/materials/register"
+  },
+  {
+    "id": 11,
+    "name": "Gate Pass Scanning",
+    "path": "/materials/scan"
+  },
+  {
+    "id": 12,
+    "name": "Tenant Management",
+    "path": "/tenants"
+  },
+  {
+    "id": 13,
+    "name": "Tenants List",
+    "path": "/tenants"
+  },
+  {
+    "id": 14,
+    "name": "Tenant Profile",
+    "path": "/tenants/:id"
+  },
+  {
+    "id": 15,
+    "name": "User Management",
+    "path": "/users"
+  },
+  {
+    "id": 16,
+    "name": "Users List",
+    "path": "/UserTable"
+  },
+  {
+    "id": 17,
+    "name": "Add User",
+    "path": "/UserForm"
+  },
+  {
+    "id": 18,
+    "name": "Employee Management",
+    "path": "/employees"
+  },
+  {
+    "id": 19,
+    "name": "Employees List",
+    "path": "/EmployeeTable"
+  },
+  {
+    "id": 20,
+    "name": "Add Employee",
+    "path": "/EmployeeForm"
+  },
+  {
+    "id": 21,
+    "name": "Approvals & Workflow",
+    "path": "/approvals"
+  },
+  {
+    "id": 22,
+    "name": "Approvals Inbox",
+    "path": "/approvals"
+  },
+  {
+    "id": 23,
+    "name": "Reports & Analytics",
+    "path": "/reports"
+  },
+  {
+    "id": 24,
+    "name": "Analytics Dashboard",
+    "path": "/reports/analytics"
+  },
+  {
+    "id": 25,
+    "name": "Data Export",
+    "path": "/reports/export"
+  },
+  {
+    "id": 26,
+    "name": "Communication",
+    "path": "/communication"
+  },
+  {
+    "id": 27,
+    "name": "Notifications",
+    "path": "/notifications"
+  },
+  {
+    "id": 28,
+    "name": "Messages",
+    "path": "/messages"
+  },
+  {
+    "id": 29,
+    "name": "Security & Compliance",
+    "path": "/security"
+  },
+  {
+    "id": 30,
+    "name": "Access Logs",
+    "path": "/security/logs"
+  },
+  {
+    "id": 31,
+    "name": "Audit Trail",
+    "path": "/security/audit"
+  },
+  {
+    "id": 32,
+    "name": "System Configuration",
+    "path": "/config"
+  },
+  {
+    "id": 33,
+    "name": "General Settings",
+    "path": "/config/general"
+  },
+  {
+    "id": 34,
+    "name": "Feature Flags",
+    "path": "/config/features"
+  },
+  {
+    "id": 35,
+    "name": "Integrations",
+    "path": "/config/integrations"
+  },
+  {
+    "id": 36,
+    "name": "System Administration",
+    "path": "/admin"
+  },
+  {
+    "id": 37,
+    "name": "Menu Permissions",
+    "path": "/menu-permissions"
+  },
+  {
+    "id": 38,
+    "name": "Role Management",
+    "path": "/admin/roles"
+  },
+  {
+    "id": 39,
+    "name": "System Logs",
+    "path": "/admin/logs"
+  },
+  {
+    "id": 40,
+    "name": "Database Backup",
+    "path": "/admin/backup"
+  },
+  {
+    "id": 41,
+    "name": "My Profile",
+    "path": "/profile"
+  },
+  {
+    "id": 42,
+    "name": "Settings",
+    "path": "/settings"
+  },
+  {
+    "id": 43,
+    "name": "Help & Support",
+    "path": "/help"
+  },
+  {
+    "id": 44,
+    "name": "Documentation",
+    "path": "/help/docs"
+  },
+  {
+    "id": 45,
+    "name": "Contact Support",
+    "path": "/help/contact"
+  },
+  {
+    "id": 46,
+    "name": "Task Management",
+    "path": "/tasks"
+  },
+  {
+    "id": 47,
+    "name": "My Tasks",
+    "path": "/tasks/my-tasks"
+  },
+  {
+    "id": 48,
+    "name": "Task Calendar",
+    "path": "/tasks/calendar"
+  },
+  {
+    "id": 49,
+    "name": "Quick Actions",
+    "path": "/quick"
+  },
+  {
+    "id": 50,
+    "name": "Quick Check-In",
+    "path": "/quick/checkin"
+  },
+  {
+    "id": 51,
+    "name": "Quick Material Scan",
+    "path": "/quick/scan"
+  },
+  {
+    "id": 52,
+    "name": "Add New Tenant",
+    "path": "/tenants/register"
+  },
+  {
+    "id": 53,
+    "name": "Tenant Users",
+    "path": "/tenants/:id/users"
+  },
+  {
+    "id": 54,
+    "name": "Context Switcher",
+    "path": "/context"
+  },
+  {
+    "id": 55,
+    "name": "tets",
+    "path": "/test"
+  },
+  {
+    "id": 56,
+    "name": "Material Regitration Gust",
+    "path": "/Material-Regitration-Gust"
+  },
+  {
+    "id": 57,
+    "name": "Material Dasboard Tenant",
+    "path": "/material-dashboard-tenant"
+  },
+  {
+    "id": 58,
+    "name": "Material Entry Registration-tenant",
+    "path": "/material-registration-tenant"
+  },
+  {
+    "id": 59,
+    "name": "My Material Lists",
+    "path": "/materials-list-tenant"
+  }
+]

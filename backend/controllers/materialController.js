@@ -1042,11 +1042,18 @@ class MaterialController extends BaseController {
         SELECT
           m.*,
           t.name as tenant_name,
-          u.user_name as created_by_name,
+          COALESCE(
+            NULLIF(CONCAT(COALESCE(e.fname,''), ' ', COALESCE(e.lname,'')), ' '),
+            e.name,
+            m.requester_name,
+            u.user_name
+          ) as requester_name,
+          u.user_name as created_by_username,
           a.user_name as approved_by_name
         FROM materials m
         LEFT JOIN tenants t ON m.tenant_id = t.id
         LEFT JOIN users u ON m.created_by = u.user_id
+        LEFT JOIN employees e ON u.employee_id = e.employee_id
         LEFT JOIN users a ON m.approved_by = a.user_id
         ${whereClause}
         ORDER BY m.${sortBy} ${sortOrder}
@@ -1202,9 +1209,25 @@ class MaterialController extends BaseController {
       sanitized.quantity = totalQuantity;
       sanitized.unit = materialItems.length === 1 ? materialItems[0].measurement : 'items';
 
-      // Auto-fill requester info
+      // Auto-fill requester info - look up actual full name from DB
       if (req.user) {
-        sanitized.requester_name = req.user.user_name || req.user.name || 'Tenant User';
+        try {
+          const userRows = await this.executeQuery(
+            `SELECT COALESCE(
+              NULLIF(CONCAT(COALESCE(e.fname,''), ' ', COALESCE(e.lname,'')), ' '),
+              e.name,
+              u.user_name
+            ) AS full_name
+            FROM users u
+            LEFT JOIN employees e ON u.employee_id = e.employee_id
+            WHERE u.user_id = ?`,
+            [req.user.user_id]
+          );
+          sanitized.requester_name = (userRows && userRows[0]?.full_name) || 'Tenant User';
+        } catch (lookupErr) {
+          console.warn('Could not look up user full name, using fallback:', lookupErr.message);
+          sanitized.requester_name = 'Tenant User';
+        }
         sanitized.requester_phone = req.user.phone || 'N/A';
       }
 

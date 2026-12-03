@@ -42,122 +42,15 @@ function Sidebar() {
 
   // Color mapping for different menu categories
   const getIconColors = useCallback((item) => {
-    const name = item.name.toLowerCase();
-    const icon = item.icon || '';
-
-    // Dashboard
-    if (name.includes('dashboard') || icon.includes('speedometer')) {
-      return {
-        bg: 'from-blue-500 to-indigo-600',
-        bgHover: 'from-blue-600 to-indigo-700',
-        bgActive: 'from-blue-600 to-indigo-700',
-        text: 'text-blue-600',
-        textActive: 'text-white',
-        shadow: 'shadow-blue-200/50',
-        border: 'border-blue-200'
-      };
-    }
-
-    // Visitor Management
-    if (name.includes('visitor') || name.includes('check') || icon.includes('person')) {
-      return {
-        bg: 'from-green-500 to-emerald-600',
-        bgHover: 'from-green-600 to-emerald-700',
-        bgActive: 'from-green-600 to-emerald-700',
-        text: 'text-green-600',
-        textActive: 'text-white',
-        shadow: 'shadow-green-200/50',
-        border: 'border-green-200'
-      };
-    }
-
-    // Material Management
-    if (name.includes('material') || name.includes('qr') || name.includes('scan') || icon.includes('box')) {
-      return {
-        bg: 'from-purple-500 to-violet-600',
-        bgHover: 'from-purple-600 to-violet-700',
-        bgActive: 'from-purple-600 to-violet-700',
-        text: 'text-purple-600',
-        textActive: 'text-white',
-        shadow: 'shadow-purple-200/50',
-        border: 'border-purple-200'
-      };
-    }
-
-    // Tenant Management
-    if (name.includes('tenant') || name.includes('company') || icon.includes('building')) {
-      return {
-        bg: 'from-orange-500 to-amber-600',
-        bgHover: 'from-orange-600 to-amber-700',
-        bgActive: 'from-orange-600 to-amber-700',
-        text: 'text-orange-600',
-        textActive: 'text-white',
-        shadow: 'shadow-orange-200/50',
-        border: 'border-orange-200'
-      };
-    }
-
-    // User Management
-    if (name.includes('user') || name.includes('employee') || icon.includes('people')) {
-      return {
-        bg: 'from-cyan-500 to-teal-600',
-        bgHover: 'from-cyan-600 to-teal-700',
-        bgActive: 'from-cyan-600 to-teal-700',
-        text: 'text-cyan-600',
-        textActive: 'text-white',
-        shadow: 'shadow-cyan-200/50',
-        border: 'border-cyan-200'
-      };
-    }
-
-    // Reports & Analytics
-    if (name.includes('report') || name.includes('analytic') || name.includes('export') || icon.includes('graph')) {
-      return {
-        bg: 'from-pink-500 to-rose-600',
-        bgHover: 'from-pink-600 to-rose-700',
-        bgActive: 'from-pink-600 to-rose-700',
-        text: 'text-pink-600',
-        textActive: 'text-white',
-        shadow: 'shadow-pink-200/50',
-        border: 'border-pink-200'
-      };
-    }
-
-    // Settings & Configuration
-    if (name.includes('setting') || name.includes('config') || name.includes('permission') || icon.includes('gear') || icon.includes('sliders')) {
-      return {
-        bg: 'from-slate-500 to-gray-600',
-        bgHover: 'from-slate-600 to-gray-700',
-        bgActive: 'from-slate-600 to-gray-700',
-        text: 'text-slate-600',
-        textActive: 'text-white',
-        shadow: 'shadow-slate-200/50',
-        border: 'border-slate-200'
-      };
-    }
-
-    // Approvals
-    if (name.includes('approval') || name.includes('review') || icon.includes('check')) {
-      return {
-        bg: 'from-indigo-500 to-blue-600',
-        bgHover: 'from-indigo-600 to-blue-700',
-        bgActive: 'from-indigo-600 to-blue-700',
-        text: 'text-indigo-600',
-        textActive: 'text-white',
-        shadow: 'shadow-indigo-200/50',
-        border: 'border-indigo-200'
-      };
-    }
-
-    // Default colors for unmatched items
+    // Uniformly apply brand color across the entire project using explicit hex to bypass cache
     return {
-      bg: 'from-gray-500 to-slate-600',
-      bgHover: 'from-gray-600 to-slate-700',
-      bgActive: 'from-gray-600 to-slate-700',
-      text: 'text-gray-600',
+      bg: 'from-[#075985] to-[#075985]',
+      bgHover: 'hover:from-[#075985] hover:to-[#075985]',
+      bgActive: 'from-[#075985] to-[#075985]',
+      text: 'text-[#075985]',
       textActive: 'text-white',
-      shadow: 'shadow-gray-200/50',
-      border: 'border-gray-200'
+      shadow: 'shadow-[#075985]/50',
+      border: 'border-[#bae6fd]'
     };
   }, []);
 
@@ -187,6 +80,20 @@ function Sidebar() {
     window.addEventListener('resize', checkResponsive);
     return () => window.removeEventListener('resize', checkResponsive);
   }, []); // Remove isCollapsed dependency to prevent infinite loops
+
+  // Sync sidebar width to CSS variable so main-content margin animates too
+  useEffect(() => {
+    const isMobileNow = window.innerWidth <= 640;
+    let width = '0px';
+    if (!isMobileNow) {
+      if (displayCollapsed) {
+        width = window.innerWidth >= 1024 ? '5rem' : '4rem';
+      } else {
+        width = window.innerWidth >= 1024 ? '20rem' : '18rem';
+      }
+    }
+    document.documentElement.style.setProperty('--sidebar-current-width', width);
+  }, [displayCollapsed, isMobile]);
 
   // Fetch user profile and notifications
   useEffect(() => {
@@ -264,11 +171,17 @@ function Sidebar() {
             }
           });
 
-          setMenuItems(menuData);
-          setFilteredMenuItems(menuData);
+          // Filter out Tenant Management for Tenant Staff (role_id === 4)
+          let finalMenuData = menuData;
+          if (parseInt(state.role_id) === 4) {
+            finalMenuData = finalMenuData.filter(item => item.name !== 'Tenant Management');
+          }
+
+          setMenuItems(finalMenuData);
+          setFilteredMenuItems(finalMenuData);
 
           // Cache the data
-          localStorage.setItem(cacheKey, JSON.stringify(menuData));
+          localStorage.setItem(cacheKey, JSON.stringify(finalMenuData));
           localStorage.setItem(`${cacheKey}_timestamp`, Date.now().toString());
 
           setError(null);
@@ -283,103 +196,15 @@ function Sidebar() {
       if (err.response) {
         errorMessage = `Server Error ${err.response.status}: ${err.response.data?.message || err.message}`;
       } else if (err.request) {
-        errorMessage = 'Network Error: Unable to reach server';
+        errorMessage = 'Network Error: Unable to reach server. Please check your connection.';
       } else {
         errorMessage = err.message;
       }
       setError(errorMessage);
       console.error('Menu fetch error:', err);
-
-      // Enhanced fallback hierarchical menu with colorful icons
-      const fallbackMenu = [
-        {
-          id: 1,
-          name: 'Common Dashboard',
-          path: '/',
-          icon: 'bi-speedometer2',
-          parent_id: null,
-          sort_order: 1,
-          children: []
-        },
-        {
-          id: 2,
-          name: 'Visitor Management',
-          path: '#',
-          icon: 'bi-person-check',
-          parent_id: null,
-          sort_order: 2,
-          children: [
-            { id: 3, name: 'Visitors List', path: '/visitors', icon: 'bi-people-fill', parent_id: 2, sort_order: 1 },
-            { id: 4, name: 'Check-In/Out', path: '/visitors/checkin', icon: 'bi-door-open-fill', parent_id: 2, sort_order: 2 },
-            { id: 5, name: 'Visitor Dashboard', path: '/visitors/dashboard', icon: 'bi-graph-up', parent_id: 2, sort_order: 3 }
-          ]
-        },
-        {
-          id: 6,
-          name: 'Material Management',
-          path: '#',
-          icon: 'bi-box-seam-fill',
-          parent_id: null,
-          sort_order: 3,
-          children: [
-            { id: 7, name: 'Materials List', path: '/materials', icon: 'bi-list-check', parent_id: 6, sort_order: 1 },
-            { id: 8, name: 'Material Dashboard', path: '/materials/dashboard', icon: 'bi-graph-up-arrow', parent_id: 6, sort_order: 2 },
-            { id: 9, name: 'QR Scanner', path: '/materials/scan', icon: 'bi-qr-code-scan', parent_id: 6, sort_order: 3 },
-            { id: 10, name: 'Register Material', path: '/materials/register', icon: 'bi-plus-circle-fill', parent_id: 6, sort_order: 4 }
-          ]
-        },
-        {
-          id: 11,
-          name: 'Tenant Management',
-          path: '#',
-          icon: 'bi-building-fill',
-          parent_id: null,
-          sort_order: 4,
-          children: [
-            { id: 12, name: 'Tenants List', path: '/tenants', icon: 'bi-buildings-fill', parent_id: 11, sort_order: 1 },
-            { id: 13, name: 'Register Tenant', path: '/tenants/register', icon: 'bi-building-add', parent_id: 11, sort_order: 2 }
-          ]
-        },
-        {
-          id: 14,
-          name: 'User Management',
-          path: '#',
-          icon: 'bi-people-fill',
-          parent_id: null,
-          sort_order: 5,
-          children: [
-            { id: 15, name: 'Users List', path: '/UserTable', icon: 'bi-person-lines-fill', parent_id: 14, sort_order: 1 },
-            { id: 16, name: 'Add User', path: '/UserForm', icon: 'bi-person-plus-fill', parent_id: 14, sort_order: 2 },
-            { id: 17, name: 'Employees', path: '/EmployeeForm', icon: 'bi-person-badge-fill', parent_id: 14, sort_order: 3 }
-          ]
-        },
-        {
-          id: 18,
-          name: 'Reports & Analytics',
-          path: '#',
-          icon: 'bi-graph-up',
-          parent_id: null,
-          sort_order: 6,
-          children: [
-            { id: 19, name: 'Analytics', path: '/reports/analytics', icon: 'bi-bar-chart-fill', parent_id: 18, sort_order: 1 },
-            { id: 20, name: 'Data Export', path: '/reports/export', icon: 'bi-download', parent_id: 18, sort_order: 2 }
-          ]
-        },
-        {
-          id: 21,
-          name: 'System Configuration',
-          path: '#',
-          icon: 'bi-gear-fill',
-          parent_id: null,
-          sort_order: 7,
-          children: [
-            { id: 22, name: 'Settings', path: '/settings', icon: 'bi-sliders', parent_id: 21, sort_order: 1 },
-            { id: 23, name: 'Menu Permissions', path: '/menu-permissions', icon: 'bi-shield-check', parent_id: 21, sort_order: 2 }
-          ]
-        }
-      ];
-      setMenuItems(fallbackMenu);
-      setFilteredMenuItems(fallbackMenu);
+      // Removed hardcoded fallback menu to ensure dynamic database-driven menu
+      setMenuItems([]);
+      setFilteredMenuItems([]);
     } finally {
       setLoading(false);
     }
@@ -446,18 +271,7 @@ function Sidebar() {
       setIsSearchFocused(false);
     }
 
-    // Update main content margin with smooth transition
-    const mainContent = document.querySelector('.main-content');
-    if (mainContent) {
-      mainContent.style.transition = 'margin-left 0.3s cubic-bezier(0.4, 0, 0.2, 1)';
-
-      if (isMobile) {
-        mainContent.style.marginLeft = '0px';
-      } else {
-        mainContent.style.marginLeft = newCollapsedState ? '80px' : '320px';
-      }
-    }
-
+    // We'll handle main content transition in a dedicated useEffect to sync with hover and toggle states.
     // Dispatch custom event for other components
     window.dispatchEvent(new CustomEvent('sidebarToggle', {
       detail: {
@@ -472,6 +286,22 @@ function Sidebar() {
       localStorage.setItem('sidebar_collapsed', newCollapsedState.toString());
     }
   }, [isCollapsed, isMobile]);
+
+  // Sync main content margin with sidebar width
+  useEffect(() => {
+    const mainContent = document.querySelector('.main-content');
+    if (mainContent) {
+      mainContent.style.transition = 'margin-left 0.3s ease-in-out';
+      if (isMobile) {
+        mainContent.style.marginLeft = '0px';
+      } else {
+        const isLg = window.innerWidth >= 1024;
+        const collapsedWidth = isLg ? '80px' : '64px'; // w-20 or w-16
+        const expandedWidth = isLg ? '320px' : '288px'; // w-80 or w-72
+        mainContent.style.marginLeft = displayCollapsed ? collapsedWidth : expandedWidth;
+      }
+    }
+  }, [displayCollapsed, isMobile]);
 
   // Load saved preferences - but override for mobile
   useEffect(() => {
@@ -515,9 +345,35 @@ function Sidebar() {
 
   // Check if current path matches - Fixed for exact matching only
   const isActiveLink = useCallback((path) => {
-    // Only exact path matches should be highlighted
-    return location.pathname === path;
-  }, [location.pathname]);
+    const resolved = path.replace(':id', state.tenant_id);
+    return location.pathname === resolved;
+  }, [location.pathname, state.tenant_id]);
+
+  // Helper to replace dynamic parameters in paths
+  const resolvePath = useCallback((path) => {
+    if (!path) return '#';
+    
+    // For non-admin roles (3, 4), point "Tenant Profile" generic paths to the specialized current profile page
+    const isAdmin = state.role_id === 1 || state.role_id === 2;
+    if (!isAdmin && (path === '/tenants/:id' || path === '/tenants/profile' || path === '/tenants')) {
+      return '/tenantprofile';
+    }
+
+    // Replace :id with tenant_id from state
+    if (path && path.includes(':id')) {
+      const tenantId = state.tenant_id || localStorage.getItem('tenant_id') || sessionStorage.getItem('tenant_id');
+      if (tenantId) {
+        return path.replace(':id', tenantId);
+      }
+      // If we still don't have a tenant_id but need one, and it's a tenant-related path, 
+      // fallback to the current tenant profile which doesn't require an ID in the URL
+      if (!isAdmin && path.includes('/tenants/')) {
+        return '/tenantprofile';
+      }
+    }
+    
+    return path;
+  }, [state.tenant_id, state.role_id]);
 
   // Auto-open submenu when child is active (only on route change, not manual clicks)
   useEffect(() => {
@@ -613,7 +469,7 @@ function Sidebar() {
           <div
             className={`relative flex items-center px-3 py-3 mx-2 rounded-xl cursor-pointer transition-all duration-300 ease-out ${isSubmenuActive
               ? `bg-gradient-to-r ${colors.bgActive} text-white shadow-lg ${colors.shadow} scale-[1.02]`
-              : `text-gray-700 hover:bg-gradient-to-r hover:${colors.bgHover} hover:text-white hover:shadow-md hover:scale-[1.01]`
+              : `text-gray-700 hover:bg-gradient-to-r ${colors.bgHover} hover:text-white hover:shadow-md hover:scale-[1.01]`
               }`}
             onClick={() => toggleSubmenu(item.id)}
             onMouseEnter={() => setHoveredItem(item.id)}
@@ -635,7 +491,7 @@ function Sidebar() {
 
             {!displayCollapsed && (
               <>
-                <span className="ml-3 text-sm font-semibold tracking-wide flex-1">{item.name}</span>
+                <span className="ml-3 text-sm font-semibold tracking-wide flex-1 truncate">{item.name}</span>
                 <div className={`transition-transform duration-300 ${isSubmenuActive ? 'rotate-180' : ''}`}>
                   <i className="bi bi-chevron-down text-xs"></i>
                 </div>
@@ -658,7 +514,7 @@ function Sidebar() {
 
           {/* Enhanced submenu with smooth animations */}
           {!displayCollapsed && (
-            <div className={`overflow-hidden transition-all duration-500 ease-out ${isSubmenuActive ? 'max-h-96 opacity-100' : 'max-h-0 opacity-0'
+            <div className={`overflow-hidden transition-all duration-300 ease-out ${isSubmenuActive ? 'max-h-[1000px] opacity-100' : 'max-h-0 opacity-0'
               }`}>
               <ul className="mt-2 ml-6 space-y-1 border-l-2 border-gray-100 pl-4">
                 {item.children.map(child => {
@@ -666,10 +522,10 @@ function Sidebar() {
                   return (
                     <li key={child.id}>
                       <Link
-                        to={child.path}
+                        to={resolvePath(child.path)}
                         className={`flex items-center px-3 py-2.5 mx-2 rounded-lg text-sm transition-all duration-300 ease-out ${isActiveLink(child.path)
                           ? `bg-gradient-to-r ${childColors.bgActive} text-white shadow-lg ${childColors.shadow} font-semibold scale-[1.02]`
-                          : `text-gray-600 hover:bg-gradient-to-r hover:${childColors.bgHover} hover:text-white hover:scale-[1.01]`
+                          : `text-gray-600 hover:bg-gradient-to-r ${childColors.bgHover} hover:text-white hover:scale-[1.01]`
                           }`}
                       >
                         <div className={`flex items-center justify-center w-6 h-6 rounded-lg mr-3 transition-all duration-300 ${isActiveLink(child.path)
@@ -678,7 +534,7 @@ function Sidebar() {
                           }`}>
                           <i className={`${child.icon} text-xs`}></i>
                         </div>
-                        <span className="font-medium flex-1">{child.name}</span>
+                        <span className="font-medium flex-1 truncate">{child.name}</span>
 
                         {/* Badge for submenu items */}
                         {sidebarSettings.showBadges && child.badge && (
@@ -707,10 +563,10 @@ function Sidebar() {
       return (
         <li key={item.id} className="group">
           <Link
-            to={item.path}
+            to={resolvePath(item.path)}
             className={`relative flex items-center px-3 py-3 mx-2 rounded-xl transition-all duration-300 ease-out ${isActive
               ? `bg-gradient-to-r ${colors.bgActive} text-white shadow-lg ${colors.shadow} scale-[1.02]`
-              : `text-gray-700 hover:bg-gradient-to-r hover:${colors.bgHover} hover:text-white hover:shadow-md hover:scale-[1.01]`
+              : `text-gray-700 hover:bg-gradient-to-r ${colors.bgHover} hover:text-white hover:shadow-md hover:scale-[1.01]`
               }`}
             title={displayCollapsed ? item.name : ""}
             onMouseEnter={() => setHoveredItem(item.id)}
@@ -732,7 +588,7 @@ function Sidebar() {
 
             {!displayCollapsed && (
               <>
-                <span className="ml-3 text-sm font-semibold tracking-wide flex-1">{item.name}</span>
+                <span className="ml-3 text-sm font-semibold tracking-wide flex-1 truncate">{item.name}</span>
                 {sidebarSettings.showBadges && item.badge && (
                   <span className={`px-2 py-1 text-xs rounded-full font-bold animate-pulse ${isActive
                     ? 'bg-white/20 text-white'
@@ -771,23 +627,14 @@ function Sidebar() {
   if (loading) {
     return (
       <>
-        {/* Toggle Button - Positioned below header */}
-        <button
-          className={`fixed top-20 lg:top-24 z-50 bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center text-gray-600 hover:bg-white hover:border-gray-300 hover:text-gray-800 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 ${isCollapsed ? 'left-4 lg:left-6' : 'left-4 lg:left-6'
-            }`}
-          onClick={handleToggleSidebar}
-        >
-          <i className={`bi ${isCollapsed ? 'bi-chevron-right' : 'bi-chevron-left'} text-sm lg:text-base`}></i>
-        </button>
-
         <aside
           ref={sidebarRef}
           onMouseEnter={() => !isMobile && isCollapsed && setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          className={`fixed top-16 lg:top-20 left-0 h-[calc(100vh-4rem)] lg:h-[calc(100vh-5rem)] bg-white/95 backdrop-blur-xl border-r border-gray-200 z-40 transition-all duration-500 ease-out shadow-2xl ${displayCollapsed ? 'w-16 lg:w-20' : 'w-72 lg:w-80'
+          className={`fixed top-16 lg:top-20 left-0 h-[calc(100vh-4rem)] lg:h-[calc(100vh-5rem)] bg-white/95 backdrop-blur-xl border-r border-gray-200 z-40 transition-all duration-300 ease-in-out shadow-2xl flex flex-col ${displayCollapsed ? 'w-16 lg:w-20' : 'w-72 lg:w-80'
             }`}
         >
-          <div className="flex flex-col h-full">
+          <div className="flex flex-col h-full overflow-hidden">
             {/* Header */}
             <div className="px-6 py-6 border-b border-gray-200 bg-gradient-to-r from-gray-50 to-slate-50">
               <div className="flex items-center justify-center">
@@ -822,27 +669,17 @@ function Sidebar() {
     );
   }
 
-  // Error state
   if (error) {
     return (
       <>
-        {/* Toggle Button - Positioned below header */}
-        <button
-          className={`fixed top-20 lg:top-24 z-50 bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center text-gray-600 hover:bg-white hover:border-gray-300 hover:text-gray-800 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 ${isCollapsed ? 'left-4 lg:left-6' : 'left-4 lg:left-6'
-            }`}
-          onClick={handleToggleSidebar}
-        >
-          <i className={`bi ${isCollapsed ? 'bi-chevron-right' : 'bi-chevron-left'} text-sm lg:text-base`}></i>
-        </button>
-
         <aside
           ref={sidebarRef}
           onMouseEnter={() => !isMobile && isCollapsed && setIsHovered(true)}
           onMouseLeave={() => setIsHovered(false)}
-          className={`fixed top-16 lg:top-20 left-0 h-[calc(100vh-4rem)] lg:h-[calc(100vh-5rem)] bg-white/95 backdrop-blur-xl border-r border-gray-200 z-40 transition-all duration-500 ease-out shadow-2xl ${displayCollapsed ? 'w-16 lg:w-20' : 'w-72 lg:w-80'
+          className={`fixed top-16 lg:top-20 left-0 h-[calc(100vh-4rem)] lg:h-[calc(100vh-5rem)] bg-white/95 backdrop-blur-xl border-r border-gray-200 z-40 transition-all duration-300 ease-in-out shadow-2xl flex flex-col ${displayCollapsed ? 'w-16 lg:w-20' : 'w-72 lg:w-80'
             }`}
         >
-          <div className="flex flex-col h-full">
+          <div className="flex flex-col h-full overflow-hidden">
             {/* Header */}
             <div className="px-6 py-6 border-b border-red-200 bg-gradient-to-r from-red-50 to-orange-50">
               <div className="flex items-center justify-center">
@@ -888,31 +725,38 @@ function Sidebar() {
 
   return (
     <>
-      {/* Professional Toggle Button - Positioned below header */}
-      <button
-        className={`fixed top-20 lg:top-24 z-50 bg-white/90 backdrop-blur-sm border border-gray-200 rounded-xl w-10 h-10 lg:w-12 lg:h-12 flex items-center justify-center text-gray-600 hover:bg-white hover:border-gray-300 hover:text-gray-800 shadow-lg hover:shadow-xl transition-all duration-300 transform hover:scale-105 ${isCollapsed ? 'left-4 lg:left-6' : 'left-4 lg:left-6'
-          }`}
-        onClick={handleToggleSidebar}
-        title={`${isCollapsed ? 'Expand' : 'Collapse'} Sidebar (Ctrl+B)`}
-      >
-        <i className={`bi ${isCollapsed ? 'bi-chevron-right' : 'bi-chevron-left'} text-sm lg:text-base transition-transform duration-300`}></i>
-      </button>
-
       {/* Professional Sidebar - Hide completely on mobile when collapsed */}
-      <aside
-        ref={sidebarRef}
-        onMouseEnter={() => !isMobile && isCollapsed && setIsHovered(true)}
-        onMouseLeave={() => setIsHovered(false)}
-        className={`fixed top-16 lg:top-20 left-0 h-[calc(100vh-4rem)] lg:h-[calc(100vh-5rem)] bg-white/95 backdrop-blur-xl border-r border-gray-200 z-40 transition-all duration-500 ease-out shadow-2xl ${isMobile && isCollapsed
-          ? 'w-0 opacity-0 pointer-events-none'
-          : displayCollapsed
-            ? 'w-16 lg:w-20'
-            : 'w-72 lg:w-80'
-          }`}
-      >
-        <div className="flex flex-col h-full">
-          {/* Premium Header */}
-
+        <aside
+          ref={sidebarRef}
+          onMouseEnter={() => !isMobile && isCollapsed && setIsHovered(true)}
+          onMouseLeave={() => setIsHovered(false)}
+          style={{
+            width: isMobile && isCollapsed
+              ? '0px'
+              : displayCollapsed
+                ? (window.innerWidth >= 1024 ? '5rem' : '4rem')
+                : (window.innerWidth >= 1024 ? '20rem' : '18rem'),
+            opacity: isMobile && isCollapsed ? 0 : 1,
+            pointerEvents: isMobile && isCollapsed ? 'none' : 'auto',
+            transition: 'width 0.7s cubic-bezier(0.4, 0, 0.2, 1), opacity 0.5s ease'
+          }}
+          className="fixed top-0 left-0 h-screen bg-white/95 backdrop-blur-xl border-r border-gray-200 z-[60] shadow-2xl flex flex-col overflow-hidden"
+        >
+        <div className="flex flex-col h-full overflow-hidden">
+          {/* Premium Header with Logo */}
+          <div className="p-4 flex items-center justify-center gap-3 h-20 border-b border-gray-100 shrink-0">
+            <img src={logo} alt="ETHITPC Logo" className="w-10 object-contain" />
+            {!displayCollapsed && (
+              <div className="flex flex-col overflow-hidden">
+                <h1 className="text-xl font-bold bg-gradient-to-r from-slate-800 via-slate-700 to-slate-600 bg-clip-text text-transparent leading-tight truncate">
+                  ITPC MMS
+                </h1>
+                <p className="text-xs text-slate-500 font-medium truncate">
+                  {userProfile?.role || "System"}
+                </p>
+              </div>
+            )}
+          </div>
 
           {/* Search Bar */}
           {!displayCollapsed && (
@@ -1000,24 +844,26 @@ function Sidebar() {
             </div>
           )}
 
-          {/* Footer */}
-          {!displayCollapsed && (
-            <div className="px-6 py-4 border-t border-gray-200 bg-gradient-to-r from-gray-50 to-slate-50">
-              <div className="text-center">
-                <p className="text-xs font-medium bg-gradient-to-r from-gray-600 to-gray-800 bg-clip-text text-transparent">
-                  ITPC VMMS v1.0
-                </p>
-                <p className="text-xs text-gray-400 mt-1">Professional Edition</p>
-              </div>
-            </div>
-          )}
+          {/* Footer with Toggle Button */}
+          <div className="mt-auto border-t border-gray-200 bg-gradient-to-r from-gray-50 to-slate-50">
+            <button
+              onClick={handleToggleSidebar}
+              className="w-full flex items-center justify-center px-4 py-4 text-gray-600 hover:text-blue-600 hover:bg-white transition-all duration-500 ease-out group"
+              title={`${isCollapsed ? 'Expand' : 'Collapse'} Sidebar (Ctrl+B)`}
+            >
+              <i className={`bi ${isCollapsed ? 'bi-chevron-right' : 'bi-chevron-left'} text-lg group-hover:scale-110 transition-transform duration-500`}></i>
+              {!displayCollapsed && (
+                <span className="ml-3 font-semibold tracking-wide">Collapse</span>
+              )}
+            </button>
+          </div>
         </div>
       </aside>
 
       {/* Mobile Overlay */}
       {isMobile && !isCollapsed && (
         <div
-          className="fixed inset-0 bg-black/30 backdrop-blur-sm z-30 transition-all duration-300"
+          className="fixed inset-0 bg-black/30 backdrop-blur-sm z-30 transition-all duration-700"
           onClick={() => setIsCollapsed(true)}
         />
       )}

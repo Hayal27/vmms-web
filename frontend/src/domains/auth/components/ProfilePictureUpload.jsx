@@ -103,7 +103,7 @@ const ProfilePictureUpload = ({ token, onUploadSuccess, onCancel, sidebarState: 
       formData.append("user_id", state.user);
 
       const response = await Axios.post(
-        "http://localhost:5000/api/uploadProfilePicture",
+        "https://api.vmms.ethiopianitpark.et/api/uploadProfilePicture",
         formData,
         {
           headers: {

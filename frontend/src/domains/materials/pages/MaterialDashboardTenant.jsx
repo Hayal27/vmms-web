@@ -17,7 +17,7 @@ const MaterialDashboardTenant = () => {
   // API Configuration
   const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
     (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) ||
-    'http://localhost:5000/api';
+    'https://api.vmms.ethiopianitpark.et/api';
 
   // State Management
   const [dashboardData, setDashboardData] = useState({
@@ -866,7 +866,7 @@ const MaterialDashboardTenant = () => {
     return (
       <div className="fixed top-0 right-0 h-full w-2/3 max-w-2xl bg-gray-900 bg-opacity-20 z-50 p-0">
         <div className="bg-white h-full rounded-l-2xl shadow-2xl w-full overflow-hidden flex flex-col">
-          <div className="bg-[linear-gradient(100deg,rgb(22,40,79)_2%,rgb(12,124,146)_100%)] text-white p-6 flex justify-between items-start">
+          <div className="bg-gradient-to-r from-[#0c4a6e] to-[#075985] text-white p-6 flex justify-between items-start">
             <div>
               <h2 className="text-2xl font-bold mb-2">My Material Details</h2>
               <p className="text-blue-100">Tracking: {selectedMaterial.tracking_number}</p>
@@ -1025,7 +1025,7 @@ const MaterialDashboardTenant = () => {
               </button>
               <button
                 onClick={handlePrintMaterial}
-                className="px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700"
+                className="px-4 py-2 bg-[#0c4a6e] text-white rounded-lg hover:bg-[#075985]"
               >
                 <i className="bi bi-printer mr-2"></i>Print Details
               </button>
@@ -1042,8 +1042,8 @@ const MaterialDashboardTenant = () => {
       <div className="mb-8">
         <div className="flex items-center justify-between">
           <div>
-            <h1 className="text-3xl font-bold text-gray-900">My Materials Dashboard</h1>
-            <p className="text-gray-600 mt-2">Real-time overview of your material applications and requests</p>
+            <h1 className="text-3xl font-bold text-[#0c4a6e]">My Materials Dashboard</h1>
+            <p className="text-[#075985] mt-2">Real-time overview of your material applications and requests</p>
           </div>
           <div className="flex items-center space-x-4">
             <select
@@ -1093,56 +1093,56 @@ const MaterialDashboardTenant = () => {
         </div>
       )}
 
-      {/* KPI Cards */}
+      {/* KPI Cards with exact hex branding */}
       <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
-        <Card className="p-6">
+        <Card className="p-6 bg-[#0284c7] text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Inbound Today</p>
-              <p className="text-3xl font-bold text-blue-600">{dashboardData.kpis.inboundToday}</p>
-              <p className="text-xs text-green-600">↑ 12% from yesterday</p>
+              <p className="text-sm font-medium text-white/80">Inbound Today</p>
+              <p className="text-3xl font-bold text-white">{dashboardData.kpis.inboundToday}</p>
+              <p className="text-xs text-white/80">↑ 12% from yesterday</p>
             </div>
-            <div className="w-12 h-12 bg-blue-100 rounded-lg flex items-center justify-center">
-              <i className="bi bi-box-arrow-in-down text-blue-600 text-xl"></i>
+            <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
+              <i className="bi bi-box-arrow-in-down text-white text-xl"></i>
             </div>
           </div>
         </Card>
 
-        <Card className="p-6">
+        <Card className="p-6 bg-[#0369a1] text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Outbound Today</p>
-              <p className="text-3xl font-bold text-green-600">{dashboardData.kpis.outboundToday}</p>
-              <p className="text-xs text-green-600">↑ 8% from yesterday</p>
+              <p className="text-sm font-medium text-white/80">Outbound Today</p>
+              <p className="text-3xl font-bold text-white">{dashboardData.kpis.outboundToday}</p>
+              <p className="text-xs text-white/80">↑ 8% from yesterday</p>
             </div>
-            <div className="w-12 h-12 bg-green-100 rounded-lg flex items-center justify-center">
-              <i className="bi bi-box-arrow-up text-green-600 text-xl"></i>
+            <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
+              <i className="bi bi-box-arrow-up text-white text-xl"></i>
             </div>
           </div>
         </Card>
 
-        <Card className="p-6">
+        <Card className="p-6 bg-[#075985] text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Overdue</p>
-              <p className="text-3xl font-bold text-red-600">{dashboardData.kpis.overdue}</p>
-              <p className="text-xs text-red-600">Requires attention</p>
+              <p className="text-sm font-medium text-white/80">Overdue</p>
+              <p className="text-3xl font-bold text-white">{dashboardData.kpis.overdue}</p>
+              <p className="text-xs text-red-200">Requires attention</p>
             </div>
-            <div className="w-12 h-12 bg-red-100 rounded-lg flex items-center justify-center">
-              <i className="bi bi-exclamation-triangle text-red-600 text-xl"></i>
+            <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
+              <i className="bi bi-exclamation-triangle text-white text-xl"></i>
             </div>
           </div>
         </Card>
 
-        <Card className="p-6">
+        <Card className="p-6 bg-[#0c4a6e] text-white">
           <div className="flex items-center justify-between">
             <div>
-              <p className="text-sm font-medium text-gray-600">Held Items</p>
-              <p className="text-3xl font-bold text-orange-600">{dashboardData.kpis.held}</p>
-              <p className="text-xs text-gray-500">Security review</p>
+              <p className="text-sm font-medium text-white/80">Held Items</p>
+              <p className="text-3xl font-bold text-white">{dashboardData.kpis.held}</p>
+              <p className="text-xs text-white/80">Security review</p>
             </div>
-            <div className="w-12 h-12 bg-orange-100 rounded-lg flex items-center justify-center">
-              <i className="bi bi-pause-circle text-orange-600 text-xl"></i>
+            <div className="w-12 h-12 bg-white/20 rounded-lg flex items-center justify-center">
+              <i className="bi bi-pause-circle text-white text-xl"></i>
             </div>
           </div>
         </Card>
@@ -1177,10 +1177,10 @@ const MaterialDashboardTenant = () => {
         <Card className="p-6">
           <div className="mb-6">
             <div className="flex items-center justify-between mb-4">
-              <h3 className="text-lg font-semibold text-gray-900">My Recent Materials</h3>
+              <h3 className="text-lg font-semibold text-[#0c4a6e]">My Recent Materials</h3>
               <button
                 onClick={() => navigate('/materials')}
-                className="text-blue-600 hover:text-blue-800 text-sm font-medium"
+                className="text-[#075985] hover:text-[#0c4a6e] text-sm font-medium"
               >
                 View All My Materials
               </button>
@@ -1217,7 +1217,7 @@ const MaterialDashboardTenant = () => {
                 <button
                   onClick={() => { setMaterialType('all'); setCurrentPage(1); }}
                   className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${materialType === 'all'
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-[#0c4a6e] text-white'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                 >
@@ -1226,7 +1226,7 @@ const MaterialDashboardTenant = () => {
                 <button
                   onClick={() => { setMaterialType('entry'); setCurrentPage(1); }}
                   className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${materialType === 'entry'
-                      ? 'bg-green-600 text-white'
+                      ? 'bg-[#075985] text-white'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                 >
@@ -1236,7 +1236,7 @@ const MaterialDashboardTenant = () => {
                 <button
                   onClick={() => { setMaterialType('dispensing'); setCurrentPage(1); }}
                   className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${materialType === 'dispensing'
-                      ? 'bg-blue-600 text-white'
+                      ? 'bg-[#0369a1] text-white'
                       : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                 >
@@ -1295,7 +1295,7 @@ const MaterialDashboardTenant = () => {
                 <button
                   onClick={downloadCSVReport}
                   disabled={getFilteredMaterials(dashboardData.recentMaterials).length === 0}
-                  className="px-3 py-1 bg-green-600 text-white rounded-lg hover:bg-green-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-sm flex items-center gap-1 transition-colors"
+                  className="px-3 py-1 bg-[#0c4a6e] text-white rounded-lg hover:bg-[#075985] disabled:bg-gray-400 disabled:cursor-not-allowed text-sm flex items-center gap-1 transition-colors"
                   title="Download CSV Report"
                 >
                   <i className="bi bi-file-earmark-spreadsheet"></i>
@@ -1304,7 +1304,7 @@ const MaterialDashboardTenant = () => {
                 <button
                   onClick={downloadPDFReport}
                   disabled={getFilteredMaterials(dashboardData.recentMaterials).length === 0}
-                  className="px-3 py-1 bg-red-600 text-white rounded-lg hover:bg-red-700 disabled:bg-gray-400 disabled:cursor-not-allowed text-sm flex items-center gap-1 transition-colors"
+                  className="px-3 py-1 bg-[#075985] text-white rounded-lg hover:bg-[#0c4a6e] disabled:bg-gray-400 disabled:cursor-not-allowed text-sm flex items-center gap-1 transition-colors"
                   title="Download PDF Report"
                 >
                   <i className="bi bi-file-earmark-pdf"></i>
@@ -1400,7 +1400,7 @@ const MaterialDashboardTenant = () => {
                       key={page}
                       onClick={() => setCurrentPage(page)}
                       className={`px-3 py-1 rounded-lg text-sm ${currentPage === page
-                          ? 'bg-blue-600 text-white'
+                          ? 'bg-[#0c4a6e] text-white'
                           : 'border border-gray-300 hover:bg-gray-50'
                         }`}
                     >
@@ -1423,7 +1423,7 @@ const MaterialDashboardTenant = () => {
         {/* Live Feed */}
         <Card className="p-6">
           <div className="flex items-center justify-between mb-6">
-            <h3 className="text-lg font-semibold text-gray-900">Live Feed</h3>
+            <h3 className="text-lg font-semibold text-[#0c4a6e]">Live Feed</h3>
             <div className="flex items-center space-x-2">
               <div className="w-2 h-2 bg-green-500 rounded-full animate-pulse">            </div>
               <span className="text-sm text-gray-600">Live</span>

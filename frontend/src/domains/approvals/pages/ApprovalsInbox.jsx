@@ -20,7 +20,7 @@ const ApprovalsInbox = () => {
   // API Configuration
   const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
     (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) ||
-    'http://localhost:5000/api';
+    'https://api.vmms.ethiopianitpark.et/api';
 
   // State Management
   const [materials, setMaterials] = useState([]);
@@ -31,6 +31,8 @@ const ApprovalsInbox = () => {
   const [filterPriority, setFilterPriority] = useState('all');
   const [selectedMaterial, setSelectedMaterial] = useState(null);
   const [showDetailPanel, setShowDetailPanel] = useState(false);
+  const [materialAttachments, setMaterialAttachments] = useState([]);
+  const [loadingAttachments, setLoadingAttachments] = useState(false);
   const [detailPanelMinimized, setDetailPanelMinimized] = useState(false);
   const [processingAction, setProcessingAction] = useState(null);
   const [showStatusModal, setShowStatusModal] = useState(false);
@@ -213,6 +215,66 @@ const ApprovalsInbox = () => {
     const interval = setInterval(fetchMaterials, 30000);
     return () => clearInterval(interval);
   }, [fetchMaterials]);
+
+  // Fetch attachments when a material is selected
+  useEffect(() => {
+    const fetchAttachments = async () => {
+      if (selectedMaterial && showDetailPanel) {
+        setLoadingAttachments(true);
+        try {
+          const token = localStorage.getItem('token') || sessionStorage.getItem('token') || localStorage.getItem('vmms_auth_token');
+          const response = await axios.get(`${API_BASE_URL}/materials/${selectedMaterial.id}/attachments`, {
+            headers: { 'Authorization': `Bearer ${token}` }
+          });
+          if (response.data && response.data.success) {
+            setMaterialAttachments(response.data.data || []);
+          }
+        } catch (err) {
+          console.error("Failed to fetch attachments", err);
+          setMaterialAttachments([]);
+        } finally {
+          setLoadingAttachments(false);
+        }
+      }
+    };
+    fetchAttachments();
+  }, [selectedMaterial, showDetailPanel, API_BASE_URL]);
+
+  const handleDownloadAttachment = async (attachmentId, filename) => {
+    try {
+      const token = localStorage.getItem('token') || sessionStorage.getItem('token') || localStorage.getItem('vmms_auth_token');
+      const response = await axios.get(`${API_BASE_URL}/materials/${selectedMaterial.id}/attachments/${attachmentId}/download`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+        responseType: 'blob'
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (err) {
+      console.error('Failed to download attachment', err);
+      alert('Failed to download attachment');
+    }
+  };
+
+  const handleViewAttachment = async (attachmentId, mimeType) => {
+    try {
+      const token = localStorage.getItem('token') || sessionStorage.getItem('token') || localStorage.getItem('vmms_auth_token');
+      const response = await axios.get(`${API_BASE_URL}/materials/${selectedMaterial.id}/attachments/${attachmentId}/download`, {
+        headers: { 'Authorization': `Bearer ${token}` },
+        responseType: 'blob'
+      });
+      const blob = new Blob([response.data], { type: response.headers['content-type'] || mimeType });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    } catch (err) {
+      console.error('Failed to view attachment', err);
+      alert('Failed to view attachment');
+    }
+  };
 
   // Utility functions
   const getPriorityColor = (priority) => {
@@ -1177,6 +1239,53 @@ const ApprovalsInbox = () => {
                           </div>
                         )}
                       </div>
+                    </Card>
+
+                    {/* Attachments */}
+                    <Card className="p-4">
+                      <h3 className="font-semibold text-gray-900 mb-3 flex items-center">
+                        <i className="bi bi-paperclip text-blue-600 mr-2"></i>
+                        Attachments
+                      </h3>
+                      {loadingAttachments ? (
+                        <p className="text-sm text-gray-500">Loading attachments...</p>
+                      ) : materialAttachments.length > 0 ? (
+                        <div className="grid grid-cols-1 gap-3">
+                          {materialAttachments.map(attachment => (
+                            <div key={attachment.id} className="flex items-center p-3 border border-gray-200 rounded-lg hover:bg-gray-50 transition-colors">
+                              <div className="mr-3 text-2xl">
+                                {attachment.file_type === 'photo' ? (
+                                  <i className="bi bi-image text-blue-500"></i>
+                                ) : (
+                                  <i className="bi bi-file-earmark-pdf text-red-500"></i>
+                                )}
+                              </div>
+                              <div className="flex-1 overflow-hidden">
+                                <p className="text-sm font-medium text-gray-900 truncate">{attachment.file_name}</p>
+                                <p className="text-xs text-gray-500">{(attachment.file_size / 1024).toFixed(1)} KB</p>
+                              </div>
+                              <div className="flex gap-1 ml-2">
+                                <button
+                                  onClick={() => handleViewAttachment(attachment.id, attachment.mime_type)}
+                                  className="p-2 text-blue-600 hover:bg-blue-50 rounded transition-colors"
+                                  title="View"
+                                >
+                                  <i className="bi bi-eye"></i>
+                                </button>
+                                <button
+                                  onClick={() => handleDownloadAttachment(attachment.id, attachment.file_name)}
+                                  className="p-2 text-green-600 hover:bg-green-50 rounded transition-colors"
+                                  title="Download"
+                                >
+                                  <i className="bi bi-download"></i>
+                                </button>
+                              </div>
+                            </div>
+                          ))}
+                        </div>
+                      ) : (
+                        <p className="text-sm text-gray-500">No attachments found.</p>
+                      )}
                     </Card>
                   </div>
 

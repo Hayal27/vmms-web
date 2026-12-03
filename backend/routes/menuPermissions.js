@@ -276,6 +276,21 @@ router.put('/role-permissions/:roleId', async (req, res) => {
       await connection.query('COMMIT');
       console.log('✅ API: Transaction committed successfully');
 
+      // Log the role permission update
+      try {
+        await con.execute(`
+          INSERT INTO config_audit_log (user_id, action, entity_type, entity_id, category, description, changes)
+          VALUES (?, 'UPDATE', 'ROLE_PERMISSIONS', ?, 'permission-matrix', ?, ?)
+        `, [
+          req.user?.user_id || 0, 
+          roleId, 
+          `Updated all permissions for role ID: ${roleId}`,
+          JSON.stringify({ role_id: roleId, count: permissions.length })
+        ]);
+      } catch (logErr) {
+        console.error('⚠️ Failed to log role permission update:', logErr);
+      }
+
       res.json({
         success: true,
         message: 'Role permissions updated successfully'
@@ -330,6 +345,22 @@ router.post('/menu-items', async (req, res) => {
     ]);
 
     console.log('✅ API: Menu item created successfully with ID:', result.insertId);
+
+    // Log the creation
+    try {
+      await con.execute(`
+        INSERT INTO config_audit_log (user_id, action, entity_type, entity_id, category, description, changes)
+        VALUES (?, 'CREATE', 'MENU_ITEM', ?, 'permission-matrix', ?, ?)
+      `, [
+        req.user?.user_id || 0, 
+        result.insertId, 
+        `Created new menu item: ${name}`,
+        JSON.stringify({ name, path, icon, parent_id, sort_order })
+      ]);
+    } catch (logErr) {
+      console.error('⚠️ Failed to log menu item creation:', logErr);
+    }
+
     res.json({
       success: true,
       message: 'Menu item created successfully',
@@ -387,6 +418,22 @@ router.put('/menu-items/:id', async (req, res) => {
     ]);
 
     console.log('✅ API: Menu item updated successfully');
+
+    // Log the update
+    try {
+      await con.execute(`
+        INSERT INTO config_audit_log (user_id, action, entity_type, entity_id, category, description, changes)
+        VALUES (?, 'UPDATE', 'MENU_ITEM', ?, 'permission-matrix', ?, ?)
+      `, [
+        req.user?.user_id || 0, 
+        id, 
+        `Updated menu item: ${name || id}`,
+        JSON.stringify({ id, name, path, icon, parent_id, sort_order, is_active })
+      ]);
+    } catch (logErr) {
+      console.error('⚠️ Failed to log menu item update:', logErr);
+    }
+
     res.json({
       success: true,
       message: 'Menu item updated successfully'
@@ -421,6 +468,16 @@ router.delete('/menu-items/:id', async (req, res) => {
 
     // Delete menu item (this will also delete related permissions due to foreign key constraint)
     await con.execute('DELETE FROM menu_items WHERE id = ?', [id]);
+
+    // Log the deletion
+    try {
+      await con.execute(`
+        INSERT INTO config_audit_log (user_id, action, entity_type, entity_id, category, description)
+        VALUES (?, 'DELETE', 'MENU_ITEM', ?, 'permission-matrix', ?)
+      `, [req.user?.user_id || 0, id, `Deleted menu item ID: ${id}`]);
+    } catch (logErr) {
+      console.error('⚠️ Failed to log menu item deletion:', logErr);
+    }
 
     console.log('✅ API: Menu item deleted successfully');
     res.json({
@@ -627,6 +684,22 @@ router.put('/individual-permission/:roleId/:menuItemId', async (req, res) => {
       ]);
 
       console.log(`✅ API: Individual permission saved for role ${roleId}, menu ${menuItemId}`);
+      
+      // Log the change
+      try {
+        await con.execute(`
+          INSERT INTO config_audit_log (user_id, action, entity_type, entity_id, category, description, changes)
+          VALUES (?, 'UPDATE', 'PERMISSION', ?, 'permission-matrix', ?, ?)
+        `, [
+          req.user?.user_id || 0, 
+          menuItemId, 
+          `Updated permissions for role ${roleId} and menu ${menuItemId}`,
+          JSON.stringify({ role_id: roleId, menu_item_id: menuItemId, can_view, can_create, can_edit, can_delete })
+        ]);
+      } catch (logErr) {
+        console.error('⚠️ Failed to log permission update:', logErr);
+      }
+
       res.json({
         success: true,
         message: 'Permission saved successfully'
@@ -725,6 +798,21 @@ router.post('/bulk-permissions', async (req, res) => {
 
     await connection.query('COMMIT');
     console.log('✅ API: Transaction committed successfully');
+
+    // Log the bulk update
+    try {
+      await con.execute(`
+        INSERT INTO config_audit_log (user_id, action, entity_type, entity_id, category, description, changes)
+        VALUES (?, 'UPDATE', 'PERMISSION_BULK', ?, 'permission-matrix', ?, ?)
+      `, [
+        req.user?.user_id || 0, 
+        0, 
+        `Bulk updated ${permissions.length} permissions`,
+        JSON.stringify({ total: permissions.length, inserted: insertedCount, updated: updatedCount })
+      ]);
+    } catch (logErr) {
+      console.error('⚠️ Failed to log bulk permission update:', logErr);
+    }
 
     res.json({
       success: true,

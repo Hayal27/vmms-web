@@ -17,7 +17,7 @@ const MaterialDashboard = () => {
   // API Configuration
   const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
     (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) ||
-    'http://localhost:5000/api';
+    'https://api.vmms.ethiopianitpark.et/api';
 
   // State Management
   const [dashboardData, setDashboardData] = useState({

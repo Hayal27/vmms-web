@@ -23,6 +23,7 @@ const initialState = {
   name: getStoredValue('name'),
   lname: getStoredValue('lname'),
   role_id: getStoredValue('role_id'),
+  tenant_id: getStoredValue('tenant_id'),
   user_name: getStoredValue('user_name'),
   isAuthenticated: !!getStoredValue('user_id'),
   lastActivity: Date.now(),
@@ -35,6 +36,7 @@ const authReducer = (state, action) => {
       setStoredValue('name', action.payload.name);
       setStoredValue('lname', action.payload.lname);
       setStoredValue('role_id', action.payload.role_id);
+      setStoredValue('tenant_id', action.payload.tenant_id);
       setStoredValue('user_name', action.payload.user_name);
       return {
         ...state,
@@ -42,6 +44,7 @@ const authReducer = (state, action) => {
         name: action.payload.name,
         lname: action.payload.lname,
         role_id: action.payload.role_id,
+        tenant_id: action.payload.tenant_id,
         user_name: action.payload.user_name,
         isAuthenticated: true,
         lastActivity: Date.now(),
@@ -51,6 +54,7 @@ const authReducer = (state, action) => {
       removeStoredValue('name');
       removeStoredValue('lname');
       removeStoredValue('role_id');
+      removeStoredValue('tenant_id');
       removeStoredValue('user_name');
       removeStoredValue('vmms_auth_token');
       return {
@@ -59,6 +63,7 @@ const authReducer = (state, action) => {
         name: null,
         lname: null,
         role_id: null,
+        tenant_id: null,
         user_name: null,
         isAuthenticated: false,
         lastActivity: null,
@@ -78,7 +83,7 @@ const AuthProvider = ({ children }) => {
 
   const login = async (credentials) => {
     try {
-      const response = await Axios.post("http://localhost:5000/login", credentials);
+      const response = await Axios.post("https://api.vmms.ethiopianitpark.et/login", credentials);
       if (response.data.success) {
         const { token, user } = response.data;
         setStoredValue("vmms_auth_token", token);
@@ -102,7 +107,7 @@ const AuthProvider = ({ children }) => {
     dispatch({ type: 'UPDATE_ACTIVITY' });
   };
 
-  // Auto-logout after 30 minutes of inactivity
+  // Auto-logout after 30 minutes of inactivity and API session expiry
   useEffect(() => {
     const IDLE_TIME = 30 * 60 * 1000; // 30 minutes
     let idleTimer;
@@ -118,6 +123,13 @@ const AuthProvider = ({ children }) => {
       }, IDLE_TIME);
     };
 
+    // Listen for custom auth:logout events (e.g. from HTTP 401 interceptor)
+    const handleForcedLogout = () => {
+      console.log('Forced logout triggered (e.g., session expired)');
+      logout();
+    };
+    window.addEventListener('auth:logout', handleForcedLogout);
+
     if (state.isAuthenticated) {
       resetIdleTimer();
 
@@ -129,11 +141,16 @@ const AuthProvider = ({ children }) => {
 
       return () => {
         clearTimeout(idleTimer);
+        window.removeEventListener('auth:logout', handleForcedLogout);
         events.forEach(event => {
           document.removeEventListener(event, resetIdleTimer, true);
         });
       };
     }
+
+    return () => {
+      window.removeEventListener('auth:logout', handleForcedLogout);
+    };
   }, [state.isAuthenticated]);
 
   return (

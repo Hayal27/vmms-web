@@ -421,14 +421,7 @@ const TenantsList = React.memo(() => {
               </p>
             </div>
             <div className="flex items-center space-x-3">
-              {/* Add New Tenant Button */}
-              <button
-                onClick={() => navigate('/tenants/register')}
-                className="bg-blue-600 hover:bg-blue-700 text-white px-4 py-2 rounded-lg flex items-center space-x-2 transition-colors"
-              >
-                <i className="bi bi-plus-circle"></i>
-                <span>Add New Tenant</span>
-              </button>
+             
               
               {/* Export Dropdown */}
               {config.permissions.canExport && (

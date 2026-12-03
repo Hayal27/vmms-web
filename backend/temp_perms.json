@@ -1,0 +1,26 @@
+[
+  {
+    "path": "/materials/register",
+    "can_view": 1
+  },
+  {
+    "path": "/tenants/:id",
+    "can_view": 1
+  },
+  {
+    "path": "/tenants/:id/users",
+    "can_view": 1
+  },
+  {
+    "path": "/material-dashboard-tenant",
+    "can_view": 1
+  },
+  {
+    "path": "/material-registration-tenant",
+    "can_view": 1
+  },
+  {
+    "path": "/materials-list-tenant",
+    "can_view": 1
+  }
+]

@@ -136,10 +136,7 @@ const CommonDashboard = () => {
                 <div className="w-16 h-16 bg-red-500 rounded-full flex items-center justify-center mx-auto mb-4">
                   <i className="bi bi-shield-check-fill text-white text-2xl"></i>
                 </div>
-                <h3 className="text-lg font-bold text-gray-900 mb-2">Security</h3>
-                <p className="text-sm text-gray-600">
-                  Enterprise-grade security with role-based access and audit trails
-                </p>
+                
               </div>
             </div>
           </div>

@@ -58,6 +58,16 @@ const MenuPermissions = () => {
   const [currentPage, setCurrentPage] = useState(1);
   const [itemsPerPage, setItemsPerPage] = useState(10);
 
+  // Audit log states
+  const [auditLogs, setAuditLogs] = useState([]);
+  const [auditLoading, setAuditLoading] = useState(false);
+  const [auditTotal, setAuditTotal] = useState(0);
+  const [auditPage, setAuditPage] = useState(1);
+  const [auditFilters, setAuditFilters] = useState({
+    search: '',
+    category: 'permission-matrix'
+  });
+
   // Expandable menu states
   const [expandedMenus, setExpandedMenus] = useState(new Set());
 
@@ -84,6 +94,37 @@ const MenuPermissions = () => {
   const collapseAll = () => {
     setExpandedMenus(new Set());
   };
+
+  const fetchAuditLogs = async () => {
+    try {
+      setAuditLoading(true);
+      console.log('🔄 Fetching audit logs...');
+      const response = await HttpClient.get('/config/audit-log', {
+        params: {
+          page: auditPage,
+          limit: 50,
+          category: auditFilters.category,
+          search: auditFilters.search
+        }
+      });
+
+      if (response.data.success) {
+        setAuditLogs(response.data.data.logs || []);
+        setAuditTotal(response.data.data.total || 0);
+        console.log(`✅ Loaded ${response.data.data.logs?.length} audit logs`);
+      }
+    } catch (err) {
+      console.error('💥 Error fetching audit logs:', err);
+    } finally {
+      setAuditLoading(false);
+    }
+  };
+
+  useEffect(() => {
+    if (activeTab === 'roles-overview') {
+      fetchAuditLogs();
+    }
+  }, [activeTab, auditPage]);
 
   useEffect(() => {
     fetchPermissionMatrix();
@@ -831,79 +872,110 @@ const MenuPermissions = () => {
 
   // Render hierarchical permission row for parent menu
   const renderHierarchicalPermissionRow = (menuItem, isChild = false, childCount = 0) => {
-    const rowClass = isChild ? 'mp-child-menu-row' : 'mp-parent-menu-row';
-    const indentClass = isChild ? 'mp-menu-indent' : '';
     const isParent = !isChild;
     const isExpanded = expandedMenus.has(menuItem.id);
+    const rolePermissions = getSelectedRolePermissions();
+    const menuPermission = rolePermissions?.menuPermissions.find(p => p.menu_item_id === menuItem.id);
+    const isViewable = menuPermission?.can_view === 1;
 
     return (
-      <tr key={menuItem.id} className={rowClass}>
-        <td>
-          <div className={`mp-menu-item ${indentClass}`}>
-            {isParent && childCount > 0 && (
-              <button
-                onClick={() => toggleMenuExpand(menuItem.id)}
-                className="btn btn-link btn-sm p-0 me-2"
-                style={{ minWidth: '24px' }}
-                title={isExpanded ? 'Collapse child menus' : 'Expand child menus'}
-              >
-                <i className={`bi ${isExpanded ? 'bi-chevron-down' : 'bi-chevron-right'} text-primary`}></i>
-              </button>
+      <tr 
+        key={menuItem.id} 
+        className={`group transition-all duration-300 border-b border-slate-50/80 ${
+          isChild ? 'bg-slate-50/30' : 'bg-white'
+        } hover:bg-blue-50/40`}
+      >
+        <td className="py-8 px-12">
+          <div className={`flex items-center transition-all duration-300 ${isChild ? 'pl-16' : ''}`}>
+            {isParent ? (
+               childCount > 0 ? (
+                  <button
+                    onClick={() => toggleMenuExpand(menuItem.id)}
+                    className={`mr-6 w-10 h-10 rounded-2xl flex items-center justify-center transition-all duration-300 ${
+                       isExpanded ? 'bg-blue-600 text-white shadow-lg shadow-blue-200' : 'bg-slate-100/80 text-slate-400 hover:bg-slate-200 hover:text-slate-600'
+                    }`}
+                    title={isExpanded ? 'Collapse' : 'Expand'}
+                  >
+                    <i className={`bi ${isExpanded ? 'bi-chevron-down' : 'bi-chevron-right'} text-sm font-black`}></i>
+                  </button>
+               ) : (
+                  <div className="mr-6 w-10 h-10 flex items-center justify-center">
+                     <div className="w-1.5 h-1.5 bg-slate-200 rounded-full" />
+                  </div>
+               )
+            ) : (
+               <div className="mr-6 w-10 h-10 flex items-center justify-center">
+                  <div className="w-8 h-[2px] bg-slate-100 rounded-full" />
+               </div>
             )}
-            {isParent && childCount === 0 && (
-              <span className="d-inline-block me-2" style={{ width: '24px' }}></span>
-            )}
-            {isChild && <i className="bi bi-arrow-return-right me-2 text-muted"></i>}
-            {isParent && <i className="bi bi-folder me-2 text-primary"></i>}
-            <i className={`${menuItem.icon} mp-menu-icon ${isChild ? 'text-secondary' : 'text-primary'}`}></i>
-            <div className="mp-menu-details">
-              <div className={`mp-menu-name ${isChild ? 'fw-normal' : 'fw-semibold'}`}>
-                {menuItem.name}
-                {isParent && <span className="badge bg-primary ms-2 small">Parent</span>}
-                {isParent && childCount > 0 && (
-                  <span className="badge bg-secondary ms-1 small">{childCount} child{childCount !== 1 ? 'ren' : ''}</span>
+            
+            <div className={`w-14 h-14 rounded-2xl flex-shrink-0 flex items-center justify-center transition-all duration-500 shadow-sm border-2 ${
+              isParent ? 'bg-white text-blue-600 border-blue-50 group-hover:scale-110 shadow-blue-100/40' : 'bg-slate-50 text-slate-400 border-slate-100 shadow-slate-100/20'
+            }`}>
+              <i className={`${menuItem.icon} text-2xl`}></i>
+            </div>
+
+            <div className="ml-6 flex flex-col justify-center min-w-0">
+              <div className="flex items-center flex-wrap gap-2">
+                <span className={`font-black tracking-tight truncate transition-colors ${
+                  isParent ? 'text-slate-800 text-lg leading-tight' : 'text-slate-600 text-sm leading-tight'
+                }`}>
+                  {menuItem.name}
+                </span>
+                {isParent && (
+                  <span className="px-3 py-1 bg-gradient-to-r from-blue-600 to-indigo-600 text-white text-[9px] font-black uppercase rounded-lg shadow-lg shadow-blue-200/50 mix-blend-plus-darker">
+                    Module
+                  </span>
+                )}
+                {isChild && (
+                  <span className="px-3 py-1 bg-slate-100 text-slate-400 text-[9px] font-black uppercase rounded-lg border border-slate-200">
+                    Node
+                  </span>
                 )}
               </div>
-              <small className="mp-menu-meta mp-text-muted">
-                {menuItem.path}
-                {menuItem.parent_id && ' • Sub-menu'}
-                {menuItem.file_name && ` • ${menuItem.file_name}`}
-                {` • Order: ${menuItem.sort_order}`}
-                {isParent && childCount > 0 && ' • Click arrow to expand'}
-              </small>
+              <div className="flex items-center mt-1.5 space-x-4 opacity-50 group-hover:opacity-100 transition-opacity">
+                <div className="flex items-center text-[10px] font-bold text-slate-400 uppercase tracking-widest bg-slate-50 border border-slate-100 px-2.5 py-1 rounded-md">
+                   <i className="bi bi-folder2-open mr-2 text-blue-500"></i>
+                   {menuItem.path}
+                </div>
+                {menuItem.file_name && (
+                  <div className="text-[10px] text-slate-400 font-bold uppercase tracking-widest hidden lg:flex items-center">
+                    <i className="bi bi-file-earmark-code mr-2 text-indigo-500"></i>
+                    {menuItem.file_name}
+                  </div>
+                )}
+              </div>
             </div>
           </div>
         </td>
-        <td className="text-center">
-          {renderHierarchicalPermissionCheckbox(menuItem, 'can_view', 'View', isParent)}
-        </td>
-        <td className="text-center">
-          {renderHierarchicalPermissionCheckbox(menuItem, 'can_create', 'Create', isParent)}
-        </td>
-        <td className="text-center">
-          {renderHierarchicalPermissionCheckbox(menuItem, 'can_edit', 'Edit', isParent)}
-        </td>
-        <td className="text-center">
-          {renderHierarchicalPermissionCheckbox(menuItem, 'can_delete', 'Delete', isParent)}
-        </td>
-        <td className="text-center">
+        
+        {['can_view', 'can_create', 'can_edit', 'can_delete'].map(perm => (
+          <td key={perm} className="py-8 px-4 text-center">
+            <div className="flex justify-center scale-110">
+              {renderHierarchicalPermissionCheckbox(menuItem, perm, '', isParent)}
+            </div>
+          </td>
+        ))}
+
+        <td className="py-8 px-12 text-right">
           <button
-            className={`btn btn-sm ${isParent ? 'btn-primary' : 'btn-success'}`}
             onClick={() => saveIndividualPermission(selectedRole, menuItem.id)}
             disabled={savingIndividual[`${selectedRole}-${menuItem.id}`]}
-            title={`Save permissions for this ${isParent ? 'parent menu and all children' : 'menu item'}`}
+            className={`group/btn relative overflow-hidden h-14 px-8 rounded-2xl text-xs font-black uppercase tracking-[0.1em] transition-all duration-300 flex items-center justify-center gap-3 ml-auto ${
+              isParent 
+                ? 'bg-slate-800 text-white hover:bg-slate-900 shadow-xl shadow-slate-200 hover:shadow-slate-300' 
+                : 'bg-white border-2 border-slate-200 text-slate-600 hover:border-blue-600 hover:text-blue-600 hover:shadow-lg hover:shadow-blue-50'
+            } disabled:opacity-30 disabled:translate-y-0 active:scale-95`}
           >
-            {savingIndividual[`${selectedRole}-${menuItem.id}`] ? (
-              <>
-                <span className="spinner-border spinner-border-sm me-1" role="status"></span>
-                Saving...
-              </>
-            ) : (
-              <>
-                <i className={`bi ${isParent ? 'bi-folder-check' : 'bi-check-lg'} me-1`}></i>
-                {isParent ? 'Save All' : 'Save'}
-              </>
-            )}
+            <div className={`absolute inset-0 bg-blue-600 transition-transform duration-300 translate-y-full group-hover/btn:translate-y-0 ${!isParent ? 'hidden' : ''}`} />
+            <div className="relative flex items-center gap-3">
+               {savingIndividual[`${selectedRole}-${menuItem.id}`] ? (
+                 <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" />
+               ) : (
+                 <i className={`bi ${isParent ? 'bi-shield-check' : 'bi-check2-circle'} text-lg`}></i>
+               )}
+               <span className="hidden xl:inline">{isParent ? 'Provision' : 'Update'}</span>
+            </div>
           </button>
         </td>
       </tr>
@@ -942,177 +1014,152 @@ const MenuPermissions = () => {
   }
 
   return (
-    <div className={`reports-analytics h-screen overflow-hidden flex flex-col ${theme.bg?.primary || 'bg-gray-50'} ${theme.text?.primary || 'text-gray-900'}`}>
-      {/* Header Section */}
-      <div className={`${theme.bg?.card || 'bg-white'} ${theme.border?.primary || 'border-gray-200'} border-b z-30 shadow-sm flex-shrink-0`}>
-        <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-6">
-          <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between space-y-4 lg:space-y-0">
-            {/* Page Title & Breadcrumb */}
-            <div className="flex-1">
-              <div className="flex items-center space-x-3">
-                <div className={`p-3 ${theme.bg?.brand || 'bg-blue-600'} rounded-lg shadow-md`}>
-                  <i className="bi bi-shield-lock text-white text-2xl"></i>
-                </div>
-                <div>
-                  <h1 className={`text-2xl lg:text-3xl font-bold ${theme.text?.primary || 'text-gray-900'}`}>
-                    Menu Permissions Management
-                  </h1>
-                  <nav className="flex mt-2" aria-label="Breadcrumb">
-                    <ol className="inline-flex items-center space-x-1 md:space-x-3">
-                      <li className="inline-flex items-center">
-                        <a href="/" className={`inline-flex items-center text-sm font-medium ${theme.text?.tertiary || 'text-gray-600'} hover:text-blue-600 transition-colors`}>
-                          <i className="bi bi-house-door mr-2"></i>
-                          Admin
-                        </a>
-                      </li>
-                      <li><i className={`bi bi-chevron-right text-sm ${theme.text?.muted || 'text-gray-400'}`}></i></li>
-                      <li><span className={`text-sm font-medium ${theme.text?.tertiary || 'text-gray-600'}`}>Settings</span></li>
-                      <li><i className={`bi bi-chevron-right text-sm ${theme.text?.muted || 'text-gray-400'}`}></i></li>
-                      <li className="inline-flex items-center">
-                        <span className={`text-sm font-semibold ${theme.text?.brand || 'text-blue-600'}`}>
-                          {activeTab === 'permissions' && 'Role Permissions'}
-                          {activeTab === 'menu-management' && 'Menu Management'}
-                          {activeTab === 'roles-overview' && 'Roles Overview'}
-                          {activeTab === 'menu-tree' && 'Menu Structure'}
-                          {activeTab === 'settings' && 'Settings'}
-                        </span>
-                      </li>
-                    </ol>
-                  </nav>
-                </div>
-              </div>
+    <div className={`flex h-screen overflow-hidden ${theme.bg?.primary || 'bg-[#f8fafc]'} font-sans antialiased text-slate-900`}>
+      {/* Premium Glassmorphism Sidebar (Role Selection) — hidden on Audit tab */}
+      <aside className={`w-80 flex-shrink-0 border-r border-slate-200/60 bg-white/80 backdrop-blur-xl z-20 flex flex-col shadow-[4px_0_24px_rgba(0,0,0,0.02)] transition-all duration-300 ${activeTab === 'roles-overview' ? 'hidden' : ''}`}>
+        <div className="p-8 border-b border-slate-100">
+          <div className="flex items-center space-x-3 mb-2">
+            <div className="w-10 h-10 bg-blue-600 rounded-2xl flex items-center justify-center shadow-lg shadow-blue-200 ring-4 ring-blue-50/50 transition-transform hover:rotate-12 cursor-default">
+              <i className="bi bi-shield-lock-fill text-white text-xl"></i>
             </div>
+            <h2 className="text-xl font-black tracking-tight text-slate-800">
+              Access<br/><span className="text-blue-600">Control</span>
+            </h2>
+          </div>
+          <p className="text-xs text-slate-400 font-medium tracking-wide flex items-center uppercase">
+            System Configuration
+          </p>
+        </div>
 
-            {/* Action Buttons */}
-            <div className="flex items-center space-x-3">
+        <div className="flex-1 overflow-y-auto custom-scrollbar p-5 space-y-3">
+          <div className="flex items-center justify-between px-3 pb-2 text-[11px] font-bold text-slate-400 uppercase tracking-[0.1em]">
+            <span>System Roles</span>
+            <span className="bg-slate-100 px-2 py-0.5 rounded-full text-slate-500 font-black">{permissionMatrix.roles.length}</span>
+          </div>
+          
+          {permissionMatrix.roles.length === 0 ? (
+            <div className="p-6 text-center bg-slate-50 rounded-2xl border-2 border-dashed border-slate-200">
+              <i className="bi bi-person-exclamation text-3xl text-slate-300 block mb-2"></i>
+              <p className="text-sm text-slate-500">No roles available</p>
+            </div>
+          ) : (
+            permissionMatrix.roles.map(role => (
               <button
-                onClick={() => setShowAddMenuForm(true)}
-                disabled={loading}
-                className={`inline-flex items-center px-4 py-2.5 text-sm font-semibold text-white bg-green-600 hover:bg-green-700 focus:outline-none focus:ring-4 focus:ring-green-300 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed ${theme.interactive?.hover || ''}`}
+                key={role.role_id}
+                onClick={() => setSelectedRole(role.role_id)}
+                className={`w-full group relative flex items-center p-4 rounded-2xl transition-all duration-300 ${
+                  selectedRole === role.role_id
+                    ? 'bg-blue-600 text-white shadow-xl shadow-blue-200 translate-x-2'
+                    : 'bg-transparent text-slate-600 hover:bg-slate-50 hover:translate-x-1'
+                }`}
               >
-                <i className="bi bi-plus-circle mr-2"></i>
-                Add Menu
-              </button>
-              
-              <button
-                onClick={() => selectedRole && savePermissions(selectedRole)}
-                disabled={saving || !selectedRole}
-                className={`inline-flex items-center px-5 py-2.5 text-sm font-semibold text-white bg-blue-600 hover:bg-blue-700 focus:outline-none focus:ring-4 focus:ring-blue-300 rounded-lg transition-all duration-200 shadow-md hover:shadow-lg disabled:opacity-50 disabled:cursor-not-allowed`}
-              >
-                {saving ? (
-                  <>
-                    <svg className="animate-spin -ml-1 mr-2 h-4 w-4 text-white" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
-                      <circle className="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" strokeWidth="4"></circle>
-                      <path className="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
-                    </svg>
-                    Saving...
-                  </>
-                ) : (
-                  <>
-                    <i className="bi bi-check-lg mr-2"></i>
-                    Save All
-                  </>
+                <div className={`p-2.5 rounded-xl mr-4 transition-colors ${
+                  selectedRole === role.role_id ? 'bg-white/20' : 'bg-slate-100 group-hover:bg-white shadow-inner'
+                }`}>
+                  <i className={`bi bi-person-badge text-lg ${selectedRole === role.role_id ? 'text-white' : 'text-slate-400 group-hover:text-blue-500'}`}></i>
+                </div>
+                <div className="text-left flex-1 min-w-0">
+                  <div className={`font-bold text-sm truncate ${selectedRole === role.role_id ? 'text-white' : 'text-slate-700'}`}>
+                    {role.role_name}
+                  </div>
+                  <div className={`text-[10px] font-medium uppercase tracking-wider ${selectedRole === role.role_id ? 'text-blue-100 opacity-80' : 'text-slate-400'}`}>
+                    ID: {role.role_id}
+                  </div>
+                </div>
+                {selectedRole === role.role_id && (
+                  <div className="absolute -left-1 w-2 h-8 bg-white rounded-full transition-all" />
                 )}
               </button>
+            ))
+          )}
+        </div>
+
+        <div className="p-5 bg-slate-50/50 border-t border-slate-100">
+          <button
+            onClick={fetchPermissionMatrix}
+            disabled={loading}
+            className="w-full flex items-center justify-center p-4 bg-white border border-slate-200 rounded-2xl font-bold text-slate-700 hover:bg-slate-50 transition-all active:scale-95 shadow-sm hover:shadow-md disabled:opacity-50"
+          >
+            <i className={`bi bi-arrow-clockwise mr-2 text-blue-500 ${loading ? 'animate-spin' : ''}`}></i>
+            Sync Profiles
+          </button>
+        </div>
+      </aside>
+
+      {/* Main Content Area */}
+      <main className="flex-1 flex flex-col min-w-0 bg-white relative overflow-hidden">
+        {/* Top Floating Dashboard Header */}
+        <header className="h-24 flex-shrink-0 flex items-center justify-between px-10 border-b border-slate-100/80 bg-white/60 backdrop-blur-sm z-10">
+          <div className="flex flex-col">
+            <h1 className="text-2xl font-black text-slate-800 tracking-tight flex items-center">
+              <span className="bg-clip-text text-transparent bg-gradient-to-r from-slate-800 to-slate-500">
+                Menu Permissions
+              </span>
+              {selectedRole && (
+                <span className="ml-3 px-3 py-1 bg-blue-50 text-blue-600 text-[11px] font-black uppercase rounded-full border border-blue-100 shadow-sm animate-fade-in">
+                  Editing: {permissionMatrix.roles.find(r => r.role_id === selectedRole)?.role_name}
+                </span>
+              )}
+            </h1>
+            <div className="flex items-center mt-1 text-[11px] font-bold text-slate-400 uppercase tracking-widest">
+              <span>Admin</span>
+              <i className="bi bi-chevron-right mx-2 text-[8px]"></i>
+              <span>Settings</span>
+              <i className="bi bi-chevron-right mx-2 text-[8px]"></i>
+              <span className="text-blue-500">Permissions</span>
             </div>
           </div>
-        </div>
-      </div>
 
-        {/* Tab Navigation */}
-        <div className={`${theme.bg?.card || 'bg-white'} ${theme.border?.primary || 'border-gray-200'} border-b shadow-sm flex-shrink-0`}>
-          <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8">
-            <nav className="flex space-x-1 overflow-x-auto" aria-label="Tabs">
+          <div className="flex items-center space-x-4">
+            <div className="flex bg-slate-100/80 p-1 rounded-2xl border border-slate-200/50">
               <button
                 onClick={() => setActiveTab('permissions')}
-                className={`group relative min-w-0 flex-1 overflow-hidden px-6 py-4 text-center text-sm font-medium transition-all duration-200 ${
-                  activeTab === 'permissions'
-                    ? `${theme.text?.brand || 'text-blue-600'} border-b-2 border-blue-600`
-                    : `${theme.text?.tertiary || 'text-gray-600'} hover:text-blue-600 border-b-2 border-transparent hover:border-gray-300`
+                className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-300 ${
+                  activeTab === 'permissions' ? 'bg-white text-blue-600 shadow-lg' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <div className="flex flex-col items-center space-y-1">
-                  <i className={`bi bi-shield-lock text-xl ${activeTab === 'permissions' ? 'text-blue-600' : 'text-gray-400 group-hover:text-blue-600'}`}></i>
-                  <div className="font-semibold">Role Permissions</div>
-                  <small className={`text-xs ${activeTab === 'permissions' ? theme.text?.secondary : theme.text?.muted}`}>
-                    Manage access control
-                  </small>
-                </div>
+                Matrix
               </button>
-
               <button
                 onClick={() => setActiveTab('menu-management')}
-                className={`group relative min-w-0 flex-1 overflow-hidden px-6 py-4 text-center text-sm font-medium transition-all duration-200 ${
-                  activeTab === 'menu-management'
-                    ? `${theme.text?.brand || 'text-blue-600'} border-b-2 border-blue-600`
-                    : `${theme.text?.tertiary || 'text-gray-600'} hover:text-blue-600 border-b-2 border-transparent hover:border-gray-300`
+                className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-300 ${
+                  activeTab === 'menu-management' ? 'bg-white text-blue-600 shadow-lg' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <div className="flex flex-col items-center space-y-1">
-                  <i className={`bi bi-list-ul text-xl ${activeTab === 'menu-management' ? 'text-blue-600' : 'text-gray-400 group-hover:text-blue-600'}`}></i>
-                  <div className="font-semibold">Menu Management</div>
-                  <small className={`text-xs ${activeTab === 'menu-management' ? theme.text?.secondary : theme.text?.muted}`}>
-                    Add, edit, delete menus
-                  </small>
-                </div>
+                Structure
               </button>
-
               <button
                 onClick={() => setActiveTab('roles-overview')}
-                className={`group relative min-w-0 flex-1 overflow-hidden px-6 py-4 text-center text-sm font-medium transition-all duration-200 ${
-                  activeTab === 'roles-overview'
-                    ? `${theme.text?.brand || 'text-blue-600'} border-b-2 border-blue-600`
-                    : `${theme.text?.tertiary || 'text-gray-600'} hover:text-blue-600 border-b-2 border-transparent hover:border-gray-300`
+                className={`px-5 py-2.5 rounded-xl text-xs font-black uppercase tracking-wider transition-all duration-300 ${
+                  activeTab === 'roles-overview' ? 'bg-white text-blue-600 shadow-lg' : 'text-slate-500 hover:text-slate-800'
                 }`}
               >
-                <div className="flex flex-col items-center space-y-1">
-                  <i className={`bi bi-people-fill text-xl ${activeTab === 'roles-overview' ? 'text-blue-600' : 'text-gray-400 group-hover:text-blue-600'}`}></i>
-                  <div className="font-semibold">Roles Overview</div>
-                  <small className={`text-xs ${activeTab === 'roles-overview' ? theme.text?.secondary : theme.text?.muted}`}>
-                    View all roles & stats
-                  </small>
-                </div>
+                Audit
               </button>
+            </div>
 
-              <button
-                onClick={() => setActiveTab('menu-tree')}
-                className={`group relative min-w-0 flex-1 overflow-hidden px-6 py-4 text-center text-sm font-medium transition-all duration-200 ${
-                  activeTab === 'menu-tree'
-                    ? `${theme.text?.brand || 'text-blue-600'} border-b-2 border-blue-600`
-                    : `${theme.text?.tertiary || 'text-gray-600'} hover:text-blue-600 border-b-2 border-transparent hover:border-gray-300`
-                }`}
-              >
-                <div className="flex flex-col items-center space-y-1">
-                  <i className={`bi bi-diagram-3 text-xl ${activeTab === 'menu-tree' ? 'text-blue-600' : 'text-gray-400 group-hover:text-blue-600'}`}></i>
-                  <div className="font-semibold">Menu Structure</div>
-                  <small className={`text-xs ${activeTab === 'menu-tree' ? theme.text?.secondary : theme.text?.muted}`}>
-                    Hierarchical view
-                  </small>
-                </div>
-              </button>
+            <div className="h-10 w-[1px] bg-slate-100 mx-2" />
 
-              <button
-                onClick={() => setActiveTab('settings')}
-                className={`group relative min-w-0 flex-1 overflow-hidden px-6 py-4 text-center text-sm font-medium transition-all duration-200 ${
-                  activeTab === 'settings'
-                    ? `${theme.text?.brand || 'text-blue-600'} border-b-2 border-blue-600`
-                    : `${theme.text?.tertiary || 'text-gray-600'} hover:text-blue-600 border-b-2 border-transparent hover:border-gray-300`
-                }`}
-              >
-                <div className="flex flex-col items-center space-y-1">
-                  <i className={`bi bi-gear text-xl ${activeTab === 'settings' ? 'text-blue-600' : 'text-gray-400 group-hover:text-blue-600'}`}></i>
-                  <div className="font-semibold">Settings</div>
-                  <small className={`text-xs ${activeTab === 'settings' ? theme.text?.secondary : theme.text?.muted}`}>
-                    System configuration
-                  </small>
-                </div>
-              </button>
-            </nav>
+            <button
+              onClick={() => setShowAddMenuForm(true)}
+              className="px-6 py-3 bg-slate-800 text-white text-xs font-black uppercase tracking-widest rounded-2xl hover:bg-slate-900 transition-all active:scale-95 shadow-xl shadow-slate-200"
+            >
+              <i className="bi bi-plus-lg mr-2"></i>
+              Add Module
+            </button>
+            
+            <button
+              onClick={() => selectedRole && savePermissions(selectedRole)}
+              disabled={saving || !selectedRole}
+              className="px-6 py-3 bg-gradient-to-br from-blue-500 to-indigo-600 text-white text-xs font-black uppercase tracking-widest rounded-2xl hover:shadow-2xl hover:shadow-blue-300/50 transition-all active:scale-95 disabled:opacity-30 disabled:shadow-none shadow-xl shadow-blue-100"
+            >
+              {saving ? <div className="w-4 h-4 border-2 border-white/30 border-t-white rounded-full animate-spin" /> : <span>Deploy Changes</span>}
+            </button>
           </div>
-        </div>
+        </header>
 
-      {/* Scrollable Content Area */}
-      <div className="flex-1 overflow-y-auto">
+        {/* Content Section */}
+        <section className="flex-1 overflow-y-auto custom-scrollbar bg-slate-50/50 relative">
         {/* Success Message */}
         {successMessage && (
           <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 pt-6">
@@ -1133,8 +1180,6 @@ const MenuPermissions = () => {
           </div>
         )}
 
-        {/* Main Content Container */}
-        <div className="max-w-[1920px] mx-auto px-4 sm:px-6 lg:px-8 py-8">
         
         {/* Add New Menu Item Modal */}
         {showAddMenuForm && (
@@ -1880,91 +1925,34 @@ const MenuPermissions = () => {
           </div>
         )}
 
-        <div className="dashboard-content">
-          {/* Tab Content */}
+        <div className="animate-fade-up">
           {activeTab === 'permissions' && (
-            <div className="grid grid-cols-1 lg:grid-cols-12 gap-6">
-            
-            {/* Role Selection */}
-            <div className="lg:col-span-3">
-              <div className={`${theme.bg?.card || 'bg-white'} rounded-xl shadow-lg ${theme.border?.primary || 'border-gray-200'} border overflow-hidden transition-all duration-200 hover:shadow-xl`}>
-                <div className="p-6">
-                  <div className="flex items-center justify-between mb-6">
-                    <h6 className={`text-lg font-bold ${theme.text?.primary || 'text-gray-900'} flex items-center`}>
-                      <i className="bi bi-people-fill mr-3 text-blue-600 text-xl"></i>
-                      Select Role
-                    </h6>
-                    <span className="inline-flex items-center px-3 py-1 text-xs font-semibold text-white bg-blue-600 rounded-full">
-                      {permissionMatrix.roles.length}
-                    </span>
-                  </div>
-
-                  {permissionMatrix.roles.length === 0 ? (
-                    <div className="bg-amber-50 border-l-4 border-amber-500 p-4 rounded-lg">
-                      <div className="flex items-center">
-                        <i className="bi bi-exclamation-triangle text-amber-600 text-xl mr-3"></i>
-                        <p className="text-amber-800 text-sm font-medium">
-                          No roles found. Please contact your administrator.
-                        </p>
+            <>
+              <div className="lg:col-span-12">
+                <div className="bg-white rounded-[2rem] border border-slate-100 shadow-[0_32px_128px_rgba(0,0,0,0.06)] overflow-hidden">
+                  {selectedRole ? (
+                    <div className="animate-fade-up">
+                      {/* Access Matrix Toolbar */}
+                      <div className="p-10 border-b border-slate-50 bg-slate-50/30 flex flex-col xl:flex-row xl:items-center justify-between gap-8">
+                        <div className="flex items-center space-x-5">
+                            <div className="w-16 h-16 bg-blue-600 rounded-3xl flex items-center justify-center shadow-2xl shadow-blue-200">
+                               <i className="bi bi-shield-check text-white text-3xl"></i>
+                            </div>
+                            <div>
+                               <h2 className="text-3xl font-black text-slate-800 tracking-tight">Security Matrix</h2>
+                               <p className="text-slate-400 font-medium">Reconciling profile for <span className="text-blue-600 font-bold px-3 py-1 bg-blue-50 rounded-xl">{permissionMatrix.roles.find(r => r.role_id === selectedRole)?.role_name}</span></p>
+                            </div>
+                        </div>
                       </div>
                     </div>
                   ) : (
-                    <div className="space-y-2 max-h-[calc(100vh-400px)] overflow-y-auto pr-2">
-                      {permissionMatrix.roles.map(role => (
-                        <button
-                          key={role.role_id}
-                          onClick={() => setSelectedRole(role.role_id)}
-                          className={`w-full flex items-center justify-between p-4 rounded-lg border-2 transition-all duration-200 group ${
-                            selectedRole === role.role_id
-                              ? 'bg-blue-50 border-blue-500 shadow-md'
-                              : `${theme.bg?.secondary || 'bg-gray-50'} ${theme.border?.light || 'border-gray-200'} hover:border-blue-300 hover:shadow-md`
-                          }`}
-                        >
-                          <div className="flex items-center space-x-3">
-                            <div className={`p-2 rounded-lg ${
-                              selectedRole === role.role_id ? 'bg-blue-100' : 'bg-white group-hover:bg-blue-50'
-                            }`}>
-                              <i className={`bi bi-person-badge text-lg ${
-                                selectedRole === role.role_id ? 'text-blue-600' : 'text-gray-500 group-hover:text-blue-600'
-                              }`}></i>
-                            </div>
-                            <div className="text-left">
-                              <div className={`font-semibold ${
-                                selectedRole === role.role_id ? 'text-blue-900' : theme.text?.primary || 'text-gray-900'
-                              }`}>
-                                {role.role_name}
-                              </div>
-                              <small className={`text-xs ${theme.text?.muted || 'text-gray-500'}`}>
-                                Role ID: {role.role_id}
-                              </small>
-                            </div>
-                          </div>
-                          {selectedRole === role.role_id && (
-                            <i className="bi bi-check-circle-fill text-green-600 text-xl"></i>
-                          )}
-                        </button>
-                      ))}
+                    <div className="p-20 text-center animate-fade-up">
+                      <h3 className="text-2xl font-black text-slate-800">Select Profile</h3>
                     </div>
                   )}
-
-                  {/* Role Management Actions */}
-                  <div className="mt-6">
-                    <button
-                      onClick={fetchPermissionMatrix}
-                      disabled={loading}
-                      className={`w-full inline-flex items-center justify-center px-4 py-2.5 text-sm font-semibold text-blue-700 bg-blue-50 border-2 border-blue-200 hover:bg-blue-100 hover:border-blue-300 rounded-lg transition-all duration-200 disabled:opacity-50 disabled:cursor-not-allowed ${theme.interactive?.hover || ''}`}
-                    >
-                      <i className="bi bi-arrow-clockwise mr-2"></i>
-                      Refresh Roles
-                    </button>
-                  </div>
                 </div>
               </div>
-            </div>
-
-            {/* Permissions Matrix */}
-            <div className="lg:col-span-9">
-              <div className={`${theme.bg?.card || 'bg-white'} rounded-xl shadow-lg ${theme.border?.primary || 'border-gray-200'} border overflow-hidden`}>
+              <div className={`${theme.bg?.card || 'bg-white'} rounded-[2.5rem] shadow-xl ${theme.border?.primary || 'border-gray-200'} border overflow-hidden mt-8 animate-fade-up`}>
                 <div className="p-6">
                   <div className="flex items-center mb-6 pb-4 border-b ${theme.border?.primary || 'border-gray-200'}">
                     <div className="p-3 bg-gradient-to-br from-blue-500 to-blue-600 rounded-lg shadow-md mr-4">
@@ -2404,7 +2392,6 @@ const MenuPermissions = () => {
                   })()}
                 </div>
               </div>
-            </div>
 
             {/* Roles Summary */}
             <div className="col-span-full">
@@ -2662,8 +2649,8 @@ const MenuPermissions = () => {
                 </div>
               </div>
             </div>
-          </div>
-          )}
+          </>
+        )}
 
           {/* Menu Management Tab */}
           {activeTab === 'menu-management' && (
@@ -2890,95 +2877,207 @@ const MenuPermissions = () => {
             </div>
           )}
 
-          {/* Roles Overview Tab */}
+          {/* Audit Log Tab — full-width premium layout */}
           {activeTab === 'roles-overview' && (
-            <div className="row g-4">
-              {permissionMatrix.roles.map(role => {
-                const rolePermissions = permissionMatrix.permissions.find(p => p.role_id === role.role_id);
-                const totalMenuItems = permissionMatrix.menuItems.length;
-                const accessibleItems = rolePermissions ? rolePermissions.menuPermissions.filter(p => p.can_view === 1).length : 0;
-                const createPermissions = rolePermissions ? rolePermissions.menuPermissions.filter(p => p.can_create === 1).length : 0;
-                const editPermissions = rolePermissions ? rolePermissions.menuPermissions.filter(p => p.can_edit === 1).length : 0;
-                const deletePermissions = rolePermissions ? rolePermissions.menuPermissions.filter(p => p.can_delete === 1).length : 0;
+            <div className="flex flex-col h-full" style={{ minHeight: '100%' }}>
+              {/* ── Big Hero Header ── */}
+              <div className="flex-shrink-0 bg-gradient-to-br from-slate-800 via-indigo-900 to-slate-900 px-10 py-8 text-white relative overflow-hidden">
+                {/* decorative blobs */}
+                <div className="absolute -top-16 -right-16 w-64 h-64 bg-indigo-600 opacity-10 rounded-full blur-3xl pointer-events-none" />
+                <div className="absolute -bottom-12 left-24 w-48 h-48 bg-blue-500 opacity-10 rounded-full blur-2xl pointer-events-none" />
 
-                return (
-                  <div key={role.role_id} className="col-lg-4">
-                    <div className="mp-professional-table h-100">
-                      <div className="mp-card-body">
-                        <div className="d-flex align-items-center mb-3">
-                          <i className="bi bi-person-badge fs-3 text-primary me-3"></i>
-                          <div>
-                            <h5 className="card-title mb-1">{role.role_name}</h5>
-                            <small className="text-muted">Role ID: {role.role_id}</small>
-                          </div>
-                        </div>
-
-                        <div className="row g-3">
-                          <div className="col-6">
-                            <div className="text-center">
-                              <div className="fs-4 fw-bold text-primary">{accessibleItems}</div>
-                              <small className="text-muted">View Access</small>
-                            </div>
-                          </div>
-                          <div className="col-6">
-                            <div className="text-center">
-                              <div className="fs-4 fw-bold text-success">{createPermissions}</div>
-                              <small className="text-muted">Create Access</small>
-                            </div>
-                          </div>
-                          <div className="col-6">
-                            <div className="text-center">
-                              <div className="fs-4 fw-bold text-warning">{editPermissions}</div>
-                              <small className="text-muted">Edit Access</small>
-                            </div>
-                          </div>
-                          <div className="col-6">
-                            <div className="text-center">
-                              <div className="fs-4 fw-bold text-danger">{deletePermissions}</div>
-                              <small className="text-muted">Delete Access</small>
-                            </div>
-                          </div>
-                        </div>
-
-                        <div className="mt-3">
-                          <div className="d-flex justify-content-between align-items-center mb-2">
-                            <span className="text-muted">Overall Access:</span>
-                            <span className="fw-bold">{accessibleItems}/{totalMenuItems}</span>
-                          </div>
-                          <div className="progress" style={{ height: '8px' }}>
-                            <div
-                              className="progress-bar bg-primary"
-                              style={{ width: `${totalMenuItems > 0 ? (accessibleItems / totalMenuItems) * 100 : 0}%` }}
-                            ></div>
-                          </div>
-                        </div>
-
-                        <div className="mt-3 d-grid gap-2">
-                          <button
-                            className="btn btn-outline-primary"
-                            onClick={() => {
-                              setSelectedRole(role.role_id);
-                              setActiveTab('permissions');
-                            }}
-                          >
-                            <i className="bi bi-gear me-2"></i>
-                            Manage Permissions
-                          </button>
-                          <button
-                            className="btn btn-outline-secondary btn-sm"
-                            onClick={() => setActiveTab('menu-management')}
-                          >
-                            <i className="bi bi-list-ul me-2"></i>
-                            View All Menus
-                          </button>
-                        </div>
-                      </div>
+                <div className="relative flex items-center justify-between">
+                  <div className="flex items-center gap-5">
+                    <div className="w-14 h-14 rounded-2xl bg-white/10 backdrop-blur-lg flex items-center justify-center ring-2 ring-white/20 shadow-xl">
+                      <i className="bi bi-shield-check text-3xl text-indigo-300"></i>
+                    </div>
+                    <div>
+                      <h2 className="text-2xl font-black tracking-tight">Permission Audit Log</h2>
+                      <p className="text-indigo-300 text-sm font-medium mt-0.5">Complete history of all permission changes and administrative actions</p>
                     </div>
                   </div>
-                );
-              })}
+                  <button
+                    onClick={fetchAuditLogs}
+                    disabled={auditLoading}
+                    className="flex items-center gap-2 px-5 py-2.5 bg-white/10 hover:bg-white/20 border border-white/20 rounded-xl text-sm font-bold transition-all active:scale-95 disabled:opacity-50"
+                  >
+                    <i className={`bi bi-arrow-clockwise ${auditLoading ? 'animate-spin' : ''}`}></i>
+                    {auditLoading ? 'Fetching...' : 'Refresh'}
+                  </button>
+                </div>
+
+                {/* Quick Stats */}
+                <div className="relative mt-7 grid grid-cols-4 gap-4">
+                  {[
+                    { label: 'Total Events', value: auditTotal || auditLogs.length, icon: 'bi-list-ul', color: 'from-blue-400 to-blue-600' },
+                    { label: 'Creates', value: auditLogs.filter(l => l.action === 'CREATE').length, icon: 'bi-plus-circle', color: 'from-emerald-400 to-emerald-600' },
+                    { label: 'Updates', value: auditLogs.filter(l => l.action === 'UPDATE').length, icon: 'bi-pencil-square', color: 'from-amber-400 to-amber-600' },
+                    { label: 'Deletes', value: auditLogs.filter(l => l.action === 'DELETE').length, icon: 'bi-trash', color: 'from-rose-400 to-rose-600' },
+                  ].map((stat, i) => (
+                    <div key={i} className="bg-white/10 backdrop-blur-sm rounded-2xl px-5 py-4 border border-white/10 flex items-center gap-4">
+                      <div className={`w-10 h-10 rounded-xl bg-gradient-to-br ${stat.color} flex items-center justify-center shadow-lg flex-shrink-0`}>
+                        <i className={`bi ${stat.icon} text-white`}></i>
+                      </div>
+                      <div>
+                        <div className="text-2xl font-black">{stat.value}</div>
+                        <div className="text-xs text-indigo-300 font-semibold uppercase tracking-wider">{stat.label}</div>
+                      </div>
+                    </div>
+                  ))}
+                </div>
+              </div>
+
+              {/* ── Filter Toolbar ── */}
+              <div className="flex-shrink-0 px-8 py-4 bg-slate-50 border-b border-slate-200 flex items-center gap-4">
+                <div className="relative flex-1 max-w-sm">
+                  <i className="bi bi-search absolute left-3.5 top-1/2 -translate-y-1/2 text-slate-400 text-sm"></i>
+                  <input
+                    type="text"
+                    placeholder="Search by description, resource or user..."
+                    className="w-full pl-9 pr-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 focus:border-indigo-400 transition"
+                    value={auditFilters.search}
+                    onChange={(e) => setAuditFilters(prev => ({ ...prev, search: e.target.value }))}
+                    onKeyDown={(e) => e.key === 'Enter' && fetchAuditLogs()}
+                  />
+                </div>
+                <select
+                  className="px-4 py-2.5 text-sm bg-white border border-slate-200 rounded-xl shadow-sm focus:outline-none focus:ring-2 focus:ring-indigo-300 transition text-slate-700"
+                  value={auditFilters.category}
+                  onChange={(e) => setAuditFilters(prev => ({ ...prev, category: e.target.value }))}
+                >
+                  <option value="permission-matrix">Permission Matrix</option>
+                  <option value="">All Categories</option>
+                </select>
+                <button
+                  onClick={fetchAuditLogs}
+                  className="px-5 py-2.5 text-sm font-bold bg-indigo-600 text-white rounded-xl hover:bg-indigo-700 transition-all active:scale-95 shadow-sm shadow-indigo-200"
+                >
+                  Apply Filter
+                </button>
+                <div className="ml-auto text-sm text-slate-500 font-medium">
+                  {!auditLoading && auditLogs.length > 0 && (
+                    <span>{auditLogs.length} record{auditLogs.length !== 1 ? 's' : ''} shown</span>
+                  )}
+                </div>
+              </div>
+
+              {/* ── Data Table ── */}
+              <div className="flex-1 overflow-auto">
+                <table className="w-full text-sm">
+                  <thead className="sticky top-0 z-10">
+                    <tr className="bg-slate-100/90 backdrop-blur-sm border-b border-slate-200">
+                      <th className="px-6 py-3 text-left text-[11px] font-black text-slate-500 uppercase tracking-widest w-48">Timestamp</th>
+                      <th className="px-6 py-3 text-left text-[11px] font-black text-slate-500 uppercase tracking-widest">Administrator</th>
+                      <th className="px-6 py-3 text-left text-[11px] font-black text-slate-500 uppercase tracking-widest w-28">Action</th>
+                      <th className="px-6 py-3 text-left text-[11px] font-black text-slate-500 uppercase tracking-widest w-40">Resource</th>
+                      <th className="px-6 py-3 text-left text-[11px] font-black text-slate-500 uppercase tracking-widest">Description</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    {auditLoading ? (
+                      <tr>
+                        <td colSpan="5" className="text-center py-24">
+                          <div className="flex flex-col items-center gap-3 text-slate-400">
+                            <div className="w-12 h-12 rounded-full border-4 border-indigo-200 border-t-indigo-600 animate-spin"></div>
+                            <p className="text-sm font-medium">Loading audit records...</p>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : auditLogs.length === 0 ? (
+                      <tr>
+                        <td colSpan="5" className="text-center py-24">
+                          <div className="flex flex-col items-center gap-3 text-slate-300">
+                            <i className="bi bi-shield-slash text-5xl"></i>
+                            <p className="text-lg font-bold text-slate-400">No audit records found</p>
+                            <p className="text-sm text-slate-400">Permission changes you make will be logged here automatically.</p>
+                          </div>
+                        </td>
+                      </tr>
+                    ) : (
+                      auditLogs.map((log, idx) => {
+                        const actionConfig = {
+                          CREATE: { bg: 'bg-emerald-50', text: 'text-emerald-700', border: 'border-emerald-200', dot: 'bg-emerald-500' },
+                          UPDATE: { bg: 'bg-amber-50',   text: 'text-amber-700',   border: 'border-amber-200',   dot: 'bg-amber-500' },
+                          DELETE: { bg: 'bg-rose-50',    text: 'text-rose-700',    border: 'border-rose-200',    dot: 'bg-rose-500' },
+                        }[log.action] || { bg: 'bg-slate-50', text: 'text-slate-600', border: 'border-slate-200', dot: 'bg-slate-400' };
+
+                        const initials = (log.employee_name || log.user_name || '?').split(' ').map(w => w[0]).join('').slice(0, 2).toUpperCase();
+                        const colors = ['bg-indigo-500','bg-violet-500','bg-blue-500','bg-teal-500','bg-pink-500'];
+                        const avatarColor = colors[(log.user_id || 0) % colors.length];
+
+                        return (
+                          <tr key={log.id} className={`border-b border-slate-100 hover:bg-indigo-50/40 transition-colors duration-100 ${idx % 2 === 0 ? 'bg-white' : 'bg-slate-50/40'}`}>
+                            {/* Timestamp */}
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="text-slate-800 font-semibold text-xs">{new Date(log.created_at).toLocaleDateString()}</div>
+                              <div className="text-slate-400 text-[11px] font-mono mt-0.5">{new Date(log.created_at).toLocaleTimeString()}</div>
+                            </td>
+                            {/* Admin */}
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <div className="flex items-center gap-3">
+                                <div className={`w-8 h-8 rounded-full ${avatarColor} text-white flex items-center justify-center text-xs font-black flex-shrink-0 shadow-md`}>
+                                  {initials}
+                                </div>
+                                <div>
+                                  <div className="font-semibold text-slate-800 text-sm">{log.employee_name || log.user_name || 'System'}</div>
+                                  <div className="text-xs text-slate-400">UID: {log.user_id}</div>
+                                </div>
+                              </div>
+                            </td>
+                            {/* Action badge */}
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className={`inline-flex items-center gap-1.5 px-2.5 py-1 rounded-lg text-[11px] font-black border ${actionConfig.bg} ${actionConfig.text} ${actionConfig.border}`}>
+                                <span className={`w-1.5 h-1.5 rounded-full ${actionConfig.dot}`}></span>
+                                {log.action}
+                              </span>
+                            </td>
+                            {/* Resource */}
+                            <td className="px-6 py-4 whitespace-nowrap">
+                              <span className="px-2.5 py-1 bg-slate-100 text-slate-600 rounded-lg text-[11px] font-black font-mono border border-slate-200">
+                                {log.entity_type}
+                              </span>
+                            </td>
+                            {/* Description */}
+                            <td className="px-6 py-4 max-w-xs">
+                              <p className="text-slate-600 text-sm truncate" title={log.description}>
+                                {log.description || <span className="italic text-slate-300">No description</span>}
+                              </p>
+                            </td>
+                          </tr>
+                        );
+                      })
+                    )}
+                  </tbody>
+                </table>
+              </div>
+
+              {/* ── Pagination footer ── */}
+              {!auditLoading && (
+                <div className="flex-shrink-0 px-8 py-3 bg-white border-t border-slate-200 flex items-center justify-between">
+                  <span className="text-xs text-slate-500 font-medium">
+                    Page <b>{auditPage}</b> &middot; {auditLogs.length} of {auditTotal || auditLogs.length} records
+                  </span>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => setAuditPage(p => Math.max(1, p - 1))}
+                      disabled={auditPage <= 1}
+                      className="px-4 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 transition"
+                    >
+                      ← Prev
+                    </button>
+                    <button
+                      onClick={() => setAuditPage(p => p + 1)}
+                      disabled={auditPage * 50 >= (auditTotal || auditLogs.length)}
+                      className="px-4 py-1.5 text-xs font-bold rounded-lg border border-slate-200 bg-white text-slate-600 hover:bg-slate-50 disabled:opacity-40 transition"
+                    >
+                      Next →
+                    </button>
+                  </div>
+                </div>
+              )}
             </div>
           )}
+
 
           {/* Menu Structure Tab */}
           {activeTab === 'menu-tree' && (
@@ -3533,14 +3632,10 @@ const MenuPermissions = () => {
             </div>
           )}
         </div>
-        {/* End dashboard-content */}
-        
-        </div>
-        {/* End Main Content Container */}
-      </div>
-      {/* End Scrollable Content Area */}
-    </div>
-  );
+      </section>
+    </main>
+  </div>
+);
 };
 
 export default MenuPermissions;

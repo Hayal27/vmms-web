@@ -19,7 +19,7 @@ const MaterialsListTenant = React.memo(() => {
   // API Configuration
   const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
     (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) ||
-    'http://localhost:5000/api';
+    'https://api.vmms.ethiopianitpark.et/api';
 
   // Enhanced State Management for Application Tracking
   const [materials, setMaterials] = useState([]);

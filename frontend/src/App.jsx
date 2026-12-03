@@ -37,19 +37,21 @@ function AppContent() {
     return <div>Loading authentication...</div>;
   }
 
+  const isRegistrationPage = window.location.pathname === '/tenants/register';
+
   return (
     <BrowserRouter>
       {state.isAuthenticated ? (
         <div className={`min-h-screen ${getThemeClasses('bg', 'secondary')} transition-colors duration-300`}>
-          <Header />
-          <Sidebar />
+          {!isRegistrationPage && <Header />}
+          {!isRegistrationPage && <Sidebar />}
           
           {/* Enhanced Main Content with Professional Responsive Layout */}
-          <main className="main-content transition-all duration-300 ease-in-out pt-14 sm:pt-16 lg:pt-20 ml-0 lg:ml-80 min-h-screen">
+          <main className={!isRegistrationPage ? "main-content min-h-screen" : "min-h-screen"}>
             <AppRouter />
           </main>
 
-          <Footer />
+          {!isRegistrationPage && <Footer />}
         </div>
       ) : (
         <SimpleLoginForm />

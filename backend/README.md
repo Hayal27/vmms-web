@@ -14,7 +14,7 @@ cp .env.example .env  # Edit with your settings
 # Start development server
 npm start
 
-# Server runs on http://localhost:5000
+# Server runs on https://api.vmms.ethiopianitpark.et
 ```
 
 ## 🏗️ Architecture
@@ -31,12 +31,14 @@ npm start
 ## 🔐 Authentication & Security
 
 ### JWT Authentication Flow
+
 1. **Login**: POST `/login` with credentials
 2. **Token**: Receive JWT token (24-hour expiration)
 3. **Authorization**: Include `Authorization: Bearer <token>` in headers
 4. **Auto-logout**: Session expires after 30 minutes of inactivity
 
 ### Security Features
+
 - **JWT Tokens**: 24-hour expiration with secure secret
 - **Rate Limiting**: 5 login attempts per 15 minutes
 - **Input Sanitization**: XSS and SQL injection protection
@@ -45,6 +47,7 @@ npm start
 - **Activity Monitoring**: Automatic session management
 
 ### User Roles
+
 - **Super Admin**: Full system access
 - **Admin**: Park-level administration
 - **Tenant Manager**: Company representative
@@ -55,6 +58,7 @@ npm start
 ## 📡 API Endpoints
 
 ### Authentication
+
 ```
 POST   /login                    # User login
 POST   /logout                   # User logout
@@ -62,6 +66,7 @@ GET    /health                   # Health check
 ```
 
 ### User Management
+
 ```
 GET    /api/users                # List users
 POST   /api/users                # Create user
@@ -72,6 +77,7 @@ PUT    /api/users/:id/status     # Update user status
 ```
 
 ### Tenant Management
+
 ```
 GET    /api/tenants              # List tenants (with filtering)
 POST   /api/tenants              # Create tenant
@@ -84,6 +90,7 @@ GET    /api/tenants/export       # Export tenant data
 ```
 
 ### Material Management
+
 ```
 GET    /api/materials            # List materials
 POST   /api/materials            # Register material
@@ -97,6 +104,7 @@ GET    /api/materials/dashboard/stats # Dashboard statistics
 ```
 
 ### Menu & Permissions
+
 ```
 GET    /api/menu-permissions/user-permissions/:roleId  # User menu permissions
 GET    /api/menu-permissions/permission-matrix         # Permission matrix
@@ -104,6 +112,7 @@ PUT    /api/menu-permissions/update-permissions        # Update permissions
 ```
 
 ### System Configuration
+
 ```
 GET    /api/system-config        # Get system configuration
 PUT    /api/system-config        # Update configuration
@@ -112,6 +121,7 @@ PUT    /api/system-config        # Update configuration
 ## 🗄️ Database Schema
 
 ### Core Tables
+
 - **users**: User accounts and authentication
 - **tenants**: Ethiopian IT Park tenant companies
 - **materials**: Material registration and tracking
@@ -120,6 +130,7 @@ PUT    /api/system-config        # Update configuration
 - **user_roles**: User role assignments
 
 ### Key Features
+
 - **Hierarchical Menu**: Parent-child menu structure
 - **Role-Based Permissions**: Granular access control
 - **Audit Trails**: Comprehensive logging
@@ -129,6 +140,7 @@ PUT    /api/system-config        # Update configuration
 ## 🔧 Configuration
 
 ### Environment Variables
+
 ```bash
 # Application
 NODE_ENV=production
@@ -163,6 +175,7 @@ TIMEZONE=Africa/Addis_Ababa
 ## 🚀 Production Deployment
 
 ### Prerequisites
+
 - Node.js 18+ runtime
 - MySQL 8.0+ database server
 - PM2 process manager (recommended)
@@ -170,6 +183,7 @@ TIMEZONE=Africa/Addis_Ababa
 - SSL certificates for HTTPS (production)
 
 ### Security Requirements
+
 - Change all default passwords and secrets
 - Configure firewall rules (ports 22, 80, 443, 3306, 5000)
 - Enable fail2ban for SSH protection
@@ -179,6 +193,7 @@ TIMEZONE=Africa/Addis_Ababa
 ### Deployment Steps
 
 1. **Server Setup**
+
 ```bash
 # Install Node.js 18+
 curl -fsSL https://deb.nodesource.com/setup_18.x | sudo -E bash -
@@ -189,6 +204,7 @@ sudo npm install -g pm2
 ```
 
 2. **Application Setup**
+
 ```bash
 # Clone and install
 git clone <repository-url>
@@ -201,6 +217,7 @@ cp .env.example .env
 ```
 
 3. **Database Setup**
+
 ```bash
 # Create database
 mysql -u root -p -e "CREATE DATABASE vmms;"
@@ -213,6 +230,7 @@ mysql -u root -p vmms -e "SHOW TABLES;"
 ```
 
 4. **Start Application**
+
 ```bash
 # Start with PM2
 pm2 start server.js --name vmms-backend --env production
@@ -227,9 +245,10 @@ pm2 logs vmms-backend
 ```
 
 ### Health Monitoring
+
 ```bash
 # Health check endpoint
-curl http://localhost:5000/health
+curl https://api.vmms.ethiopianitpark.et/health
 
 # Expected response
 {
@@ -241,6 +260,7 @@ curl http://localhost:5000/health
 ```
 
 ### Security Checklist
+
 - [ ] Change JWT_SECRET from default
 - [ ] Use strong database passwords
 - [ ] Configure CORS_ORIGIN for production domain
@@ -253,25 +273,29 @@ curl http://localhost:5000/health
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+ 
+
+- Node.js 18+
 - MySQL 8.0+
 - npm or yarn
 
 ### Installation
 
 1. **Clone and Install**
+
 ```bash
 cd backend
 npm install
 ```
 
 2. **Environment Setup**
+
 ```bash
 cp .env.example .env
 # Configure your environment variables
 ```
 
 3. **Database Setup**
+
 ```bash
 # Create database
 mysql -u root -p -e "CREATE DATABASE vmms;"
@@ -281,13 +305,16 @@ mysql -u root -p vmms < models/vmms.sql
 ```
 
 4. **Start Development Server**
+
 ```bash
 npm run dev
-# Server runs on http://localhost:5000
+# Server runs on https://api.vmms.ethiopianitpark.et
 ```
+
 - dotenv 16.4.5 - Environment variables
 
 ### Development
+
 - nodemon - Auto-restart server
 
 ---
@@ -343,18 +370,18 @@ npm run dev      # Start with nodemon (auto-reload)
 ### Example Controller
 
 ```javascript
-const BaseController = require('./BaseController');
+const BaseController = require("./BaseController");
 
 class MyController extends BaseController {
   static async getAllItems(req, res) {
     try {
       const { page, limit, offset } = this.validatePagination(req.query);
-      const total = await this.getCount('table_name', 'WHERE 1=1', []);
+      const total = await this.getCount("table_name", "WHERE 1=1", []);
       const items = await this.executeQuery(query, params);
-      
+
       return this.paginated(res, items, total, page, limit);
     } catch (error) {
-      return this.error(res, 'Failed to fetch items', 500, error);
+      return this.error(res, "Failed to fetch items", 500, error);
     }
   }
 }
@@ -364,14 +391,14 @@ class MyController extends BaseController {
 
 ## 📊 Quality Metrics
 
-| Metric | Score |
-|--------|-------|
-| Code Quality | 90% ⭐⭐⭐⭐⭐ |
-| Functionality | 100% ⭐⭐⭐⭐⭐ |
-| Security | 85% ⭐⭐⭐⭐ |
-| Performance | 90% ⭐⭐⭐⭐⭐ |
-| Maintainability | 95% ⭐⭐⭐⭐⭐ |
-| **Overall** | **9.0/10** ⭐⭐⭐⭐⭐ |
+| Metric          | Score                 |
+| --------------- | --------------------- |
+| Code Quality    | 90% ⭐⭐⭐⭐⭐        |
+| Functionality   | 100% ⭐⭐⭐⭐⭐       |
+| Security        | 85% ⭐⭐⭐⭐          |
+| Performance     | 90% ⭐⭐⭐⭐⭐        |
+| Maintainability | 95% ⭐⭐⭐⭐⭐        |
+| **Overall**     | **9.0/10** ⭐⭐⭐⭐⭐ |
 
 ---
 
@@ -394,6 +421,7 @@ Proprietary - Ethiopian IT Park Corporation
 ### **Problem: 401 Unauthorized Errors**
 
 **Symptoms:**
+
 ```
 ❌ /api/userrole/1 → 401 Unauthorized
 ❌ /api/profile/1 → 401 Unauthorized
@@ -406,16 +434,16 @@ Proprietary - Ethiopian IT Park Corporation
 
 ```javascript
 // In your frontend axios config
-import axios from 'axios';
+import axios from "axios";
 
 const api = axios.create({
-  baseURL: 'http://localhost:5000/api',
-  withCredentials: true
+  baseURL: "https://api.vmms.ethiopianitpark.et/api",
+  withCredentials: true,
 });
 
 // Add interceptor to attach token
 api.interceptors.request.use((config) => {
-  const token = localStorage.getItem('token');
+  const token = localStorage.getItem("token");
   if (token) {
     config.headers.Authorization = `Bearer ${token}`;
   }
@@ -463,6 +491,7 @@ DEFAULT_CURRENCY=ETB
 ```
 
 ### Port Configuration
+
 - **Backend API**: Port 5000
 - **Frontend Dev**: Port 5173
 - **Database**: Port 3306 (MySQL)
@@ -471,6 +500,7 @@ DEFAULT_CURRENCY=ETB
 ## 🚀 Deployment
 
 ### Environment Setup
+
 1. **Database**: Create MySQL database `vmms`
 2. **Environment**: Copy `.env` and configure variables
 3. **Dependencies**: Run `npm install`
@@ -478,6 +508,7 @@ DEFAULT_CURRENCY=ETB
 5. **Start**: Run `npm start` or `node server.js`
 
 ### Production Configuration
+
 ```bash
 # Set production environment
 NODE_ENV=production
@@ -487,12 +518,14 @@ FRONTEND_URL=https://your-domain.com
 ```
 
 ### Platform Support
+
 - **Local Development**: Windows, macOS, Linux
 - **Cloud Deployment**: AWS, Azure, Google Cloud, DigitalOcean
 - **Containerization**: Docker support available
 - **Process Management**: PM2, Forever, systemd
 
 ### Health Monitoring
+
 - **Health Check**: GET `/health`
 - **Logging**: Structured logs in `logs/vmms.log`
 - **Error Tracking**: Comprehensive error handling

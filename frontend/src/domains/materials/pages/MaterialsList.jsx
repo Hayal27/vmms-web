@@ -18,7 +18,7 @@ const MaterialsList = React.memo(() => {
   // API Configuration
   const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
     (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) ||
-    'http://localhost:5000/api';
+    'https://api.vmms.ethiopianitpark.et/api';
 
   // Enhanced State Management for Application Tracking
   const [materials, setMaterials] = useState([]);
@@ -33,6 +33,8 @@ const MaterialsList = React.memo(() => {
   const [showFilters, setShowFilters] = useState(false);
   const [selectedMaterial, setSelectedMaterial] = useState(null);
   const [showDetailPanel, setShowDetailPanel] = useState(false);
+  const [materialAttachments, setMaterialAttachments] = useState([]);
+  const [loadingAttachments, setLoadingAttachments] = useState(false);
 
   // Pagination state
   const [currentPage, setCurrentPage] = useState(1);
@@ -235,6 +237,60 @@ const MaterialsList = React.memo(() => {
   useEffect(() => {
     fetchMaterials(currentPage);
   }, [currentPage]);
+
+  // Fetch attachments when a material is selected
+  useEffect(() => {
+    const fetchAttachments = async () => {
+      if (selectedMaterial && showDetailPanel) {
+        setLoadingAttachments(true);
+        try {
+          const response = await HttpClient.get(`/materials/${selectedMaterial.id}/attachments`);
+          if (response.data && response.data.success) {
+            setMaterialAttachments(response.data.data || []);
+          }
+        } catch (err) {
+          console.error("Failed to fetch attachments", err);
+          setMaterialAttachments([]);
+        } finally {
+          setLoadingAttachments(false);
+        }
+      }
+    };
+    fetchAttachments();
+  }, [selectedMaterial, showDetailPanel]);
+
+  const handleDownloadAttachment = async (attachmentId, filename) => {
+    try {
+      const response = await HttpClient.get(`/materials/${selectedMaterial.id}/attachments/${attachmentId}/download`, {
+        responseType: 'blob'
+      });
+      const url = window.URL.createObjectURL(new Blob([response.data]));
+      const link = document.createElement('a');
+      link.href = url;
+      link.setAttribute('download', filename);
+      document.body.appendChild(link);
+      link.click();
+      link.remove();
+    } catch (err) {
+      console.error('Failed to download attachment', err);
+      alert('Failed to download attachment');
+    }
+  };
+
+  const handleViewAttachment = async (attachmentId, mimeType) => {
+    try {
+      const response = await HttpClient.get(`/materials/${selectedMaterial.id}/attachments/${attachmentId}/download`, {
+        responseType: 'blob'
+      });
+      // Use the actual mime type from the backend or the attachment record
+      const blob = new Blob([response.data], { type: response.headers['content-type'] || mimeType });
+      const url = window.URL.createObjectURL(blob);
+      window.open(url, '_blank');
+    } catch (err) {
+      console.error('Failed to view attachment', err);
+      alert('Failed to view attachment');
+    }
+  };
 
   // Utility functions
   const getMaterialType = (material) => {
@@ -1646,6 +1702,50 @@ const MaterialsList = React.memo(() => {
                     </div>
                   )}
                 </div>
+              </Card>
+
+              {/* Attachments */}
+              <Card className="p-4">
+                <h3 className="font-semibold text-gray-900 mb-3">Attachments</h3>
+                {loadingAttachments ? (
+                  <p className="text-sm text-gray-500">Loading attachments...</p>
+                ) : materialAttachments.length > 0 ? (
+                  <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    {materialAttachments.map(attachment => (
+                      <div key={attachment.id} className="flex items-center p-3 border rounded-lg hover:bg-gray-50">
+                        <div className="mr-3 text-2xl">
+                          {attachment.file_type === 'photo' ? (
+                            <i className="bi bi-image text-blue-500"></i>
+                          ) : (
+                            <i className="bi bi-file-earmark-pdf text-red-500"></i>
+                          )}
+                        </div>
+                        <div className="flex-1 overflow-hidden">
+                          <p className="text-sm font-medium text-gray-900 truncate">{attachment.file_name}</p>
+                          <p className="text-xs text-gray-500">{(attachment.file_size / 1024).toFixed(1)} KB</p>
+                        </div>
+                        <div className="flex gap-1">
+                          <button
+                            onClick={() => handleViewAttachment(attachment.id, attachment.mime_type)}
+                            className="p-2 text-blue-600 hover:bg-blue-50 rounded"
+                            title="View"
+                          >
+                            <i className="bi bi-eye"></i>
+                          </button>
+                          <button
+                            onClick={() => handleDownloadAttachment(attachment.id, attachment.file_name)}
+                            className="p-2 text-green-600 hover:bg-green-50 rounded"
+                            title="Download"
+                          >
+                            <i className="bi bi-download"></i>
+                          </button>
+                        </div>
+                      </div>
+                    ))}
+                  </div>
+                ) : (
+                  <p className="text-sm text-gray-500">No attachments found.</p>
+                )}
               </Card>
 
               {/* Tenant Information */}

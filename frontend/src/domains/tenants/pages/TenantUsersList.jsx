@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useCallback, useMemo } from 'react';
-import { useNavigate } from 'react-router-dom';
+import { useNavigate, useParams } from 'react-router-dom';
 import { ConfigManager } from '../../../core/config/SystemConfig';
 import { TenantsApi } from '../../../infrastructure/api';
 import DataTable from '../../../shared/components/molecules/DataTable';
@@ -19,6 +19,7 @@ import Alert from '../../../shared/components/atoms/Alert';
  */
 const TenantUsersList = React.memo(() => {
   const navigate = useNavigate();
+  const { id } = useParams();
   
   // State Management
   const [users, setUsers] = useState([]);
@@ -55,13 +56,13 @@ const TenantUsersList = React.memo(() => {
         : [];
       setTenants(tenantsData);
 
-      // Fetch all tenant users
-      const usersResponse = await TenantsApi.getAllUsers();
-      const usersData = Array.isArray(usersResponse.data?.users) 
-        ? usersResponse.data.users 
-        : Array.isArray(usersResponse.data) 
-        ? usersResponse.data 
-        : [];
+      // Fetch tenant users (either all or for specific tenant)
+      const usersResponse = id 
+        ? await TenantsApi.getUsers(id)
+        : await TenantsApi.getAllUsers();
+        
+      const responseData = usersResponse.data?.users || usersResponse.data?.data?.users || usersResponse.data || [];
+      const usersData = Array.isArray(responseData) ? responseData : [];
       
       setUsers(usersData);
       calculateStats(usersData);
@@ -78,8 +79,8 @@ const TenantUsersList = React.memo(() => {
       total: usersData.length,
       active: usersData.filter(u => u.is_active || u.status === 'active').length,
       inactive: usersData.filter(u => !u.is_active && u.status !== 'active').length,
-      managers: usersData.filter(u => u.role_id === 11).length,
-      admins: usersData.filter(u => u.role_id === 12).length,
+      managers: usersData.filter(u => parseInt(u.role_id) === 3).length,
+      admins: usersData.filter(u => parseInt(u.role_id) === 4).length,
       primaryContacts: usersData.filter(u => u.is_primary).length
     });
   }, []);
@@ -96,10 +97,12 @@ const TenantUsersList = React.memo(() => {
 
   const getRoleName = (roleId) => {
     const roles = {
-      11: 'Tenant Manager',
-      12: 'Tenant Admin'
+      1: 'Super Admin',
+      2: 'Admin',
+      3: 'Tenant Manager',
+      4: 'Tenant Staff'
     };
-    return roles[roleId] || 'Unknown';
+    return roles[parseInt(roleId)] || 'User';
   };
 
   // Define columns for DataTable
@@ -168,10 +171,12 @@ const TenantUsersList = React.memo(() => {
       {/* Header */}
       <div className="mb-6">
         <h1 className="text-3xl font-bold text-gray-900 mb-2">
-          Tenant Users Management
+          {id ? 'Company Users' : 'Tenant Users Management'}
         </h1>
         <p className="text-gray-600">
-          Centralized view of all tenant company users across Ethiopian IT Park
+          {id 
+            ? `Managing users for ${tenants.find(t => t.id === parseInt(id))?.name || 'Selected Tenant'}`
+            : 'Centralized view of all tenant company users across Ethiopian IT Park'}
         </p>
       </div>
 

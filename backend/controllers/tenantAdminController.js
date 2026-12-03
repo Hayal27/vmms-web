@@ -412,20 +412,22 @@ class TenantAdminController extends BaseController {
    */
   static async verifyTenantAccess(userId, tenantId, requiredPermission = null) {
     try {
+      console.log(`🔍 Verifying access - User: ${userId}, Tenant: ${tenantId}`);
+      
       const query = `
         SELECT 
-          t.*,
+          t.id as tenant_id,
+          t.name as tenant_name,
           tu.tenant_role,
           tu.permissions,
-          tu.status as assignment_status,
-          u.user_name
+          tu.status as assignment_status
         FROM tenants t
         LEFT JOIN tenant_users tu ON t.id = tu.tenant_id AND tu.user_id = ? AND tu.deleted_at IS NULL
-        LEFT JOIN users u ON tu.user_id = u.user_id
         WHERE t.id = ? AND t.deleted_at IS NULL
       `;
 
       const result = await this.executeQuery(query, [userId, tenantId]);
+      console.log('📊 Access Query Result:', JSON.stringify(result[0] || 'NULL', null, 2));
 
       if (result.length === 0) {
         return { hasAccess: false, message: 'Tenant not found', statusCode: 404 };
@@ -434,7 +436,7 @@ class TenantAdminController extends BaseController {
       const tenant = result[0];
 
       // Check if user is assigned to tenant
-      if (!tenant.tenant_role) {
+      if (tenant.assignment_status === null) {
         return { hasAccess: false, message: 'Access denied: Not assigned to this tenant', statusCode: 403 };
       }
 

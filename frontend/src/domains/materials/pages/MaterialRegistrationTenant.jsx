@@ -23,7 +23,7 @@ const MaterialRegistrationTenant = () => {
   // Configuration
   const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
     (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) ||
-    'http://localhost:5000/api';
+    'https://api.vmms.ethiopianitpark.et/api';
 
   // Stepper Configuration
   const steps = [
@@ -74,6 +74,7 @@ const MaterialRegistrationTenant = () => {
   const [loadingTenantData, setLoadingTenantData] = useState(true);
   const [submittedData, setSubmittedData] = useState(null);
   const [userInfo, setUserInfo] = useState(null);
+  const [attachment, setAttachment] = useState(null);
 
   // Auto-fill from logged-in user's tenant
   useEffect(() => {
@@ -211,6 +212,34 @@ const MaterialRegistrationTenant = () => {
 
       if (response.data.success) {
         const { id, tracking_number, qr_code } = response.data.data;
+
+        // Upload attachment if present
+        if (attachment) {
+          try {
+            const formDataUpload = new FormData();
+            
+            // Backend expects images in 'photos' and pdfs in 'documents'
+            if (attachment.type.startsWith('image/')) {
+              formDataUpload.append('photos', attachment);
+            } else {
+              formDataUpload.append('documents', attachment);
+            }
+
+            await axios.post(
+              `${API_BASE_URL}/materials/${id}/attachments`,
+              formDataUpload,
+              {
+                headers: {
+                  'Authorization': `Bearer ${token}`,
+                  'Content-Type': 'multipart/form-data'
+                }
+              }
+            );
+          } catch (uploadError) {
+            console.error('Failed to upload attachment:', uploadError);
+            alert('Material registered, but attachment upload failed.');
+          }
+        }
 
         setSubmittedData({
           id,
@@ -389,6 +418,21 @@ const MaterialRegistrationTenant = () => {
               className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 transition-all"
               placeholder="e.g., AA-12345"
             />
+          </div>
+
+          <div className="md:col-span-2">
+            <label className="block text-sm font-medium text-gray-700 mb-2">
+              Attachment (Optional, Image or PDF)
+            </label>
+            <input
+              type="file"
+              accept=".pdf,image/*"
+              onChange={(e) => setAttachment(e.target.files[0] || null)}
+              className="w-full px-4 py-3 border border-gray-300 rounded-xl focus:ring-2 focus:ring-blue-500 transition-all bg-white"
+            />
+            {attachment && (
+              <p className="mt-2 text-sm text-gray-600">Selected file: {attachment.name}</p>
+            )}
           </div>
         </div>
       </StepContent>
@@ -694,6 +738,7 @@ const MaterialRegistrationTenant = () => {
                 material_items: [],
                 tenant_id: userInfo?.tenant_id || null
               });
+              setAttachment(null);
             }}
             className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500"
           >

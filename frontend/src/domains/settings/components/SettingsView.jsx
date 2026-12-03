@@ -64,7 +64,7 @@ const Settings = () => {
   const fetchSettings = async () => {
     try {
       // Simulate API call - replace with actual endpoint
-      // const response = await axios.get('http://localhost:5000/api/settings');
+      // const response = await axios.get('https://api.vmms.ethiopianitpark.et/api/settings');
       // setSettings(response.data);
     } catch (error) {
       console.error('Error fetching settings:', error);
@@ -74,7 +74,7 @@ const Settings = () => {
   const fetchSystemInfo = async () => {
     try {
       // Simulate API call - replace with actual endpoint
-      // const response = await axios.get('http://localhost:5000/api/system-info');
+      // const response = await axios.get('https://api.vmms.ethiopianitpark.et/api/system-info');
       // setSystemInfo(response.data);
     } catch (error) {
       console.error('Error fetching system info:', error);
@@ -97,7 +97,7 @@ const Settings = () => {
       setSaveMessage('');
 
       // Simulate API call - replace with actual endpoint
-      // await axios.put('http://localhost:5000/api/settings', settings);
+      // await axios.put('https://api.vmms.ethiopianitpark.et/api/settings', settings);
 
       // Simulate save delay
       await new Promise(resolve => setTimeout(resolve, 1000));

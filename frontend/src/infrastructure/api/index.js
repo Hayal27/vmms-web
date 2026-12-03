@@ -256,6 +256,16 @@ export const TenantsApi = {
   getUsers: (id, params = {}) => HttpClient.get(`/tenants/${id}/users`, { params }),
 
   /**
+   * Add tenant user/staff
+   */
+  addUser: (id, data) => HttpClient.post(`/tenants/${id}/users`, data),
+
+  /**
+   * Get tenant activity logs
+   */
+  getActivities: (id, params = {}) => HttpClient.get(`/tenants/${id}/admin/activities`, { params }),
+
+  /**
    * Get all tenant users across all tenants
    */
   getAllUsers: (params = {}) => HttpClient.get('/tenant-users', { params }),

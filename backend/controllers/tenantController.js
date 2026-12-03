@@ -35,6 +35,17 @@ class TenantController extends BaseController {
       let whereClause = 'WHERE t.deleted_at IS NULL';
       const queryParams = [];
 
+      // Data isolation enforcement: Non-admin users can ONLY see their own company
+      const userRoleId = req.user?.role_id;
+      const userTenantId = req.user?.tenant_id;
+      const isAdmin = userRoleId === 1 || userRoleId === 2;
+
+      if (!isAdmin && userTenantId) {
+        whereClause += ' AND t.id = ?';
+        queryParams.push(userTenantId);
+        console.log(`🔒 Isolation: Filtering tenants for non-admin user ${req.user?.user_id} to tenant ${userTenantId}`);
+      }
+
       if (req.query.search) {
         whereClause += ' AND (t.name LIKE ? OR t.company_name LIKE ? OR t.email LIKE ? OR t.business_type LIKE ? OR t.zone LIKE ? OR t.category LIKE ?)';
         const searchTerm = `%${req.query.search}%`;
@@ -143,7 +154,17 @@ class TenantController extends BaseController {
         return this.error(res, 'Tenant not found', 404);
       }
 
-      console.log('🔄 Backend: Processing tenant data...');
+      // Data isolation: Non-admin users can ONLY see their own company details
+      const userRoleId = req.user?.role_id;
+      const userTenantId = req.user?.tenant_id;
+      const isAdmin = userRoleId === 1 || userRoleId === 2;
+      
+      if (!isAdmin && id.toString() !== userTenantId?.toString()) {
+        console.warn(`⛔ Unauthorized access attempt by user ${req.user?.user_id} (Role: ${userRoleId}) to tenant ${id}`);
+        return this.error(res, 'Access denied. You can only view your own company details.', 403);
+      }
+
+      console.log('✅ Backend: Processing tenant data...');
       const processedTenant = this.processTenantData(tenants[0]);
 
       console.log('✅ Backend: Tenant processed successfully:', processedTenant.name);
@@ -162,14 +183,27 @@ class TenantController extends BaseController {
    */
   static async getGeneralStats(req, res) {
     try {
+      // Data isolation enforcement
+      const userRoleId = req.user?.role_id;
+      const userTenantId = req.user?.tenant_id;
+      const isAdmin = userRoleId === 1 || userRoleId === 2;
+
+      let whereClause = 'WHERE deleted_at IS NULL';
+      let statsQueryParams = [];
+
+      if (!isAdmin && userTenantId) {
+        whereClause += ' AND id = ?';
+        statsQueryParams.push(userTenantId);
+      }
+
       // Get tenant statistics
       const statsQuery = `
         SELECT status, COUNT(*) as count
         FROM tenants 
-        WHERE deleted_at IS NULL
+        ${whereClause}
         GROUP BY status
       `;
-      const statsResult = await this.executeQuery(statsQuery);
+      const statsResult = await this.executeQuery(statsQuery, statsQueryParams);
 
       const stats = {
         total: 0,
@@ -193,16 +227,24 @@ class TenantController extends BaseController {
       });
 
       // Get additional metrics
+      let metricsWhereClause = '';
+      let metricsQueryParams = [];
+
+      if (!isAdmin && userTenantId) {
+        metricsWhereClause = 'WHERE tenant_id = ?';
+        metricsQueryParams = [userTenantId, userTenantId, userTenantId, userTenantId, userTenantId];
+      }
+
       const metricsQuery = `
         SELECT 
-          (SELECT COUNT(*) FROM visitors) as total_visitors,
-          (SELECT COUNT(*) FROM visitors WHERE status = 'checked_in') as active_visitors,
-          (SELECT COUNT(*) FROM materials) as total_materials,
-          (SELECT COUNT(*) FROM materials WHERE status IN ('pending', 'in_transit')) as active_materials,
-          (SELECT COUNT(*) FROM approvals WHERE status = 'pending') as pending_approvals
+          (SELECT COUNT(*) FROM visitors ${metricsWhereClause}) as total_visitors,
+          (SELECT COUNT(*) FROM visitors ${metricsWhereClause.length > 0 ? metricsWhereClause + ' AND' : 'WHERE'} status = 'checked_in') as active_visitors,
+          (SELECT COUNT(*) FROM materials ${metricsWhereClause}) as total_materials,
+          (SELECT COUNT(*) FROM materials ${metricsWhereClause.length > 0 ? metricsWhereClause + ' AND' : 'WHERE'} status IN ('pending', 'in_transit')) as active_materials,
+          (SELECT COUNT(*) FROM approvals ${metricsWhereClause.replace('tenant_id', 'entity_id') + (metricsWhereClause.length > 0 ? ' AND' : 'WHERE')} status = 'pending') as pending_approvals
       `;
 
-      const metricsResult = await this.executeQuery(metricsQuery);
+      const metricsResult = await this.executeQuery(metricsQuery, metricsQueryParams);
 
       if (metricsResult.length > 0) {
         stats.metrics = {
@@ -230,13 +272,23 @@ class TenantController extends BaseController {
     try {
       const { id } = req.params;
 
+      // Data isolation enforcement: Non-admin users can ONLY see their own tenant users
+      const userRoleId = req.user?.role_id;
+      const userTenantId = req.user?.tenant_id;
+      const isAdmin = userRoleId === 1 || userRoleId === 2;
+
+      if (!isAdmin && id.toString() !== userTenantId?.toString()) {
+        console.warn(`⛔ Access Denied: User ${req.user?.user_id} attempted to access users for tenant ${id}`);
+        return this.error(res, 'Access denied. You can only manage users for your own company.', 403);
+      }
+
       const query = `
         SELECT 
           tu.id, tu.tenant_id, tu.user_id, tu.role_id, tu.position,
           tu.can_approve_materials, tu.can_register_visitors,
           tu.can_record_materials, tu.can_view_reports,
           tu.can_manage_users, tu.can_update_profile,
-          tu.is_primary, tu.is_active, tu.assigned_date,
+          tu.is_primary, tu.is_active, tu.assigned_at,
           u.user_name, u.status as user_status, u.last_login,
           e.name, e.fname, e.lname, e.email, e.phone,
           r.role_name, r.description as role_description
@@ -245,7 +297,7 @@ class TenantController extends BaseController {
         INNER JOIN employees e ON u.employee_id = e.employee_id
         INNER JOIN roles r ON tu.role_id = r.role_id
         WHERE tu.tenant_id = ? AND tu.is_active = 1
-        ORDER BY tu.is_primary DESC, tu.assigned_date ASC
+        ORDER BY tu.is_primary DESC, tu.assigned_at ASC
       `;
 
       const users = await this.executeQuery(query, [id]);
@@ -262,12 +314,168 @@ class TenantController extends BaseController {
   }
 
   /**
+   * Add staff member to a tenant (creates user, employee and assignment)
+   * @route POST /api/tenants/:id/users
+   * @access Private
+   */
+  static async addTenantStaff(req, res) {
+    let connection;
+    try {
+      const { id: tenantId } = req.params;
+      
+      // Data isolation enforcement: Non-admin users can ONLY add staff to their own tenant
+      const userRoleId = req.user?.role_id;
+      const userTenantId = req.user?.tenant_id;
+      const isAdmin = userRoleId === 1 || userRoleId === 2;
+
+      if (!isAdmin && tenantId.toString() !== userTenantId?.toString()) {
+        console.warn(`⛔ Access Denied: User ${req.user?.user_id} attempted to add staff to tenant ${tenantId}`);
+        return this.error(res, 'Access denied. You can only add staff to your own company.', 403);
+      }
+
+      const { 
+        fname, lname, email, phone, sex, 
+        user_name, password, role_id, position,
+        is_primary, permissions: customPermissions 
+      } = req.body;
+
+      // Basic validation
+      if (!fname || !lname || !email || !user_name || !password || !role_id) {
+        return this.error(res, 'Required fields missing: fname, lname, email, user_name, password, and role_id are required', 400);
+      }
+
+      connection = await this.getConnection();
+      await connection.beginTransaction();
+
+      // Create staff user and employee
+      const userData = {
+        first_name: fname,
+        last_name: lname,
+        email: email,
+        phone: phone || '',
+        sex: sex || null,
+        username: user_name,
+        password: password
+      };
+
+      const userId = await this.createTenantUser(
+        connection,
+        tenantId,
+        userData,
+        role_id,
+        is_primary || false,
+        req.user?.user_id || 1
+      );
+
+      // Determine tenant role name
+      const tenantRole = role_id == 3 ? 'manager' : role_id == 4 ? 'staff' : 'viewer';
+
+      // Default permissions if not provided
+      const finalPermissions = customPermissions || {
+        materials: { 
+          view: true, 
+          create: role_id <= 4, 
+          edit: role_id <= 4, 
+          delete: role_id <= 3, 
+          approve: role_id <= 3 
+        },
+        visitors: { 
+          view: true, 
+          create: role_id <= 4, 
+          edit: role_id <= 4, 
+          delete: role_id <= 3, 
+          checkin: role_id <= 4, 
+          checkout: role_id <= 4 
+        },
+        users: { 
+          view: role_id <= 3, 
+          invite: role_id <= 3, 
+          edit: role_id <= 3, 
+          remove: role_id <= 3 
+        },
+        reports: { 
+          view: true, 
+          export: role_id <= 3, 
+          analytics: role_id <= 3 
+        },
+        settings: { 
+          view: true, 
+          edit: role_id <= 3, 
+          branding: role_id <= 3 
+        }
+      };
+
+      // Create tenant user assignment
+      await connection.execute(
+        `INSERT INTO tenant_users (
+          tenant_id, user_id, tenant_role, permissions, status,
+          role_id, position,
+          can_approve_materials, can_register_visitors,
+          can_record_materials, can_view_reports,
+          can_manage_users, can_update_profile,
+          is_primary, is_active, assigned_by, assigned_at
+        ) VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, NOW())`,
+        [
+          tenantId, userId, tenantRole, JSON.stringify(finalPermissions), 'active',
+          role_id, position || null,
+          finalPermissions.materials?.approve ? 1 : 0,
+          finalPermissions.visitors?.create ? 1 : 0,
+          finalPermissions.materials?.create ? 1 : 0,
+          finalPermissions.reports?.view ? 1 : 0,
+          finalPermissions.users?.view ? 1 : 0,
+          finalPermissions.settings?.edit ? 1 : 0,
+          is_primary ? 1 : 0,
+          1, // is_active
+          req.user?.user_id || 1
+        ]
+      );
+
+      // Log tenant activity
+      await this.logTenantActivity(
+        connection,
+        tenantId,
+        req.user?.user_id || 1,
+        'user_added',
+        'user',
+        userId,
+        `Staff member "${fname} ${lname}" added to tenant`,
+        { user_name, role_id, tenant_role: tenantRole },
+        req.ip
+      );
+
+      await connection.commit();
+
+      return this.success(res, { user_id: userId }, 'Staff member added successfully', 201);
+
+    } catch (error) {
+      if (connection) await connection.rollback();
+      console.error('❌ Error adding tenant staff:', error);
+      return this.error(res, 'Failed to add staff member: ' + error.message, 500);
+    } finally {
+      if (connection) connection.release();
+    }
+  }
+
+  /**
    * Get all tenant users across all tenants - Centralized view
    * @route GET /api/tenant-users
    * @access Private
    */
   static async getAllTenantUsers(req, res) {
     try {
+      let whereClause = 'WHERE tu.is_active = 1 AND t.deleted_at IS NULL';
+      let queryParams = [];
+
+      // Data isolation enforcement
+      const userRoleId = req.user?.role_id;
+      const userTenantId = req.user?.tenant_id;
+      const isAdmin = userRoleId === 1 || userRoleId === 2;
+
+      if (!isAdmin && userTenantId) {
+        whereClause += ' AND tu.tenant_id = ?';
+        queryParams.push(userTenantId);
+      }
+
       const query = `
         SELECT 
           tu.id, tu.tenant_id, tu.user_id, tu.role_id, tu.position,
@@ -284,16 +492,16 @@ class TenantController extends BaseController {
         INNER JOIN employees e ON u.employee_id = e.employee_id
         INNER JOIN roles r ON tu.role_id = r.role_id
         INNER JOIN tenants t ON tu.tenant_id = t.id
-        WHERE tu.is_active = 1 AND t.deleted_at IS NULL
+        ${whereClause}
         ORDER BY t.name ASC, tu.is_primary DESC, tu.assigned_at ASC
       `;
 
-      const users = await this.executeQuery(query, []);
+      const users = await this.executeQuery(query, queryParams);
 
       return this.success(res, {
         total_users: users.length,
         users: users
-      }, 'All tenant users retrieved successfully');
+      }, 'Tenant users retrieved successfully');
 
     } catch (error) {
       return this.error(res, 'Failed to fetch tenant users', 500, error);

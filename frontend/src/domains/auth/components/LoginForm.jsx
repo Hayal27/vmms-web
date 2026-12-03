@@ -247,7 +247,7 @@ const Login = () => {
         rememberMe: formData.rememberMe
       });
 
-      if (response.success && response.data.token) {
+      if (response.data.success && response.data.token) {
         // Clear lockout data on successful login
         localStorage.removeItem('login-lockout');
 

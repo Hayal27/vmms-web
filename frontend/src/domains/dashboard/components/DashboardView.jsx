@@ -43,7 +43,9 @@ const Dashboard = () => {
 
         setStatistics(statsResponse.data);
         setRecentActivities(activitiesResponse.data);
-        setEmployees(employeesResponse.data.slice(0, 5));
+        const empData = employeesResponse.data;
+        const empList = Array.isArray(empData) ? empData : (empData.employees || empData.data || []);
+        setEmployees(empList.slice(0, 5));
       } catch (apiError) {
         console.warn('API endpoints not available, using mock data:', apiError.message);
         
@@ -451,32 +453,39 @@ const Dashboard = () => {
             <div className="overflow-hidden">
               {employees.length > 0 ? (
                 <div className="space-y-3">
-                  {employees.map((employee) => (
+                  {employees.map((employee) => {
+                    const isActive = employee.is_active !== 0 && employee.is_active !== '0' && employee.user_status !== '0' && employee.user_status !== 0;
+                    const empName = employee.name || `${employee.fname || ''} ${employee.lname || ''}`.trim() || 'Unknown';
+                    const initials = employee.name 
+                      ? employee.name.split(' ').map(n => n[0]).join('').toUpperCase().slice(0, 2)
+                      : `${(employee.fname || '').charAt(0)}${(employee.lname || '').charAt(0)}`.toUpperCase();
+                    
+                    return (
                     <div key={employee.employee_id} className="flex items-center justify-between p-3 rounded-lg hover:bg-gray-50 transition-colors duration-150">
                       <div className="flex items-center space-x-3">
                         <div className="w-10 h-10 bg-gradient-to-r from-blue-500 to-purple-600 rounded-full flex items-center justify-center">
                           <span className="text-white text-sm font-medium">
-                            {employee.fname.charAt(0)}{employee.lname.charAt(0)}
+                            {initials}
                           </span>
                         </div>
                         <div>
                           <p className="text-sm font-medium text-gray-900">
-                            {employee.fname} {employee.lname}
+                            {empName}
                           </p>
                           <p className="text-xs text-gray-500">
-                            {employee.department_name || 'N/A'} • {employee.role_name || 'N/A'}
+                            {[employee.department || employee.department_name, employee.role_name || employee.role].filter(Boolean).join(' • ') || 'No Role Assigned'}
                           </p>
                         </div>
                       </div>
                       <span className={`inline-flex items-center px-2.5 py-0.5 rounded-full text-xs font-medium ${
-                        employee.user_status === '1' 
+                        isActive
                           ? 'bg-green-100 text-green-800' 
                           : 'bg-yellow-100 text-yellow-800'
                       }`}>
-                        {employee.user_status === '1' ? 'Active' : 'Inactive'}
+                        {isActive ? 'Active' : 'Inactive'}
                       </span>
                     </div>
-                  ))}
+                  )})}
                 </div>
               ) : (
                 <div className="flex flex-col items-center justify-center py-12 text-gray-500">

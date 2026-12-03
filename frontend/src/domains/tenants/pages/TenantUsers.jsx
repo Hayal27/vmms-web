@@ -7,6 +7,8 @@ import LoadingSpinner from '../../../shared/components/atoms/LoadingSpinner';
 import Alert from '../../../shared/components/atoms/Alert';
 import Button from '../../../shared/components/atoms/Button';
 
+import FormField from '../../../shared/components/atoms/FormField';
+
 /**
  * Enterprise Tenant Users Management - Ethiopian IT Park Corporation
  * Complete, professional tenant user management with real API integration
@@ -31,6 +33,22 @@ const TenantUsers = () => {
   const [filterRole, setFilterRole] = useState('all');
   const [filterStatus, setFilterStatus] = useState('all');
   const [showFilters, setShowFilters] = useState(false);
+  
+  // Staff Addition State
+  const [showAddStaffModal, setShowAddStaffModal] = useState(false);
+  const [addingStaff, setAddingStaff] = useState(false);
+  const [newStaff, setNewStaff] = useState({
+    fname: '',
+    lname: '',
+    email: '',
+    phone: '',
+    sex: 'M',
+    user_name: '',
+    password: '',
+    role_id: 4, // Default to staff
+    position: ''
+  });
+
   const [stats, setStats] = useState({
     total: 0,
     active: 0,
@@ -38,6 +56,48 @@ const TenantUsers = () => {
     canApprove: 0,
     canManage: 0
   });
+
+  // Staff Addition Logic
+  const handleAddStaff = async (e) => {
+    if (e) e.preventDefault();
+    
+    if (!selectedTenant) {
+      setError('Please select a tenant first');
+      return;
+    }
+
+    setAddingStaff(true);
+    try {
+      console.log('🔄 Adding staff to tenant:', selectedTenant, newStaff);
+      const response = await TenantsApi.addUser(selectedTenant, newStaff);
+      
+      const success = response.data?.success || response.status === 201;
+      
+      if (success) {
+        setShowAddStaffModal(false);
+        // Refresh staff list
+        await fetchTenantUsers(selectedTenant);
+        // Reset form
+        setNewStaff({
+          fname: '',
+          lname: '',
+          email: '',
+          phone: '',
+          sex: 'M',
+          user_name: '',
+          password: '',
+          role_id: 4,
+          position: ''
+        });
+        console.log('✅ Staff added successfully');
+      }
+    } catch (err) {
+      console.error('❌ Failed to add staff:', err);
+      setError(err.response?.data?.message || err.message || 'Failed to add staff member');
+    } finally {
+      setAddingStaff(false);
+    }
+  };
 
   // Dynamic Configuration from SystemConfig
   const config = useMemo(() => {
@@ -223,6 +283,15 @@ const TenantUsers = () => {
               >
                 <i className="bi bi-arrow-clockwise me-1"></i>
                 Refresh
+              </Button>
+              <Button
+                variant="success"
+                onClick={() => setShowAddStaffModal(true)}
+                disabled={!selectedTenant}
+                style={{ backgroundColor: '#28a745', borderColor: '#28a745' }}
+              >
+                <i className="bi bi-person-plus me-1"></i>
+                Add User
               </Button>
               <Button
                 variant="primary"
@@ -608,6 +677,124 @@ const TenantUsers = () => {
               Displaying {filteredUsers.length} of {users.length} users
               {(searchQuery || filterRole !== 'all' || filterStatus !== 'all') && ' (filtered)'}
             </div>
+          </div>
+        </div>
+      )}
+
+      {/* Add Staff Modal */}
+      {showAddStaffModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center p-4 bg-black/50 backdrop-blur-sm">
+          <div className="bg-white rounded-2xl shadow-2xl w-full max-w-2xl overflow-hidden animate-in zoom-in-95 duration-200">
+            <div className="px-6 py-4 border-b border-gray-100 flex items-center justify-between bg-gray-50/50">
+              <h3 className="text-xl font-bold text-gray-900 flex items-center">
+                <i className="bi bi-person-plus-fill mr-3 text-blue-600"></i>
+                Add New Staff Member
+              </h3>
+              <button 
+                onClick={() => setShowAddStaffModal(false)}
+                className="p-2 hover:bg-gray-100 rounded-full transition-colors"
+              >
+                <i className="bi bi-x-lg"></i>
+              </button>
+            </div>
+
+            <form onSubmit={handleAddStaff} className="p-6">
+              <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+                <FormField
+                  label="First Name"
+                  required
+                  value={newStaff.fname}
+                  onChange={(e) => setNewStaff({ ...newStaff, fname: e.target.value })}
+                  placeholder="John"
+                />
+                <FormField
+                  label="Last Name"
+                  required
+                  value={newStaff.lname}
+                  onChange={(e) => setNewStaff({ ...newStaff, lname: e.target.value })}
+                  placeholder="Doe"
+                />
+                <FormField
+                  label="Email Address"
+                  required
+                  type="email"
+                  value={newStaff.email}
+                  onChange={(e) => setNewStaff({ ...newStaff, email: e.target.value })}
+                  placeholder="john.doe@company.com"
+                />
+                <FormField
+                  label="Phone Number"
+                  value={newStaff.phone}
+                  onChange={(e) => setNewStaff({ ...newStaff, phone: e.target.value })}
+                  placeholder="+251 ..."
+                />
+                
+                <div className="flex flex-col">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Gender</label>
+                  <select
+                    className="form-select"
+                    value={newStaff.sex}
+                    onChange={(e) => setNewStaff({ ...newStaff, sex: e.target.value })}
+                  >
+                    <option value="M">Male</option>
+                    <option value="F">Female</option>
+                  </select>
+                </div>
+
+                <FormField
+                  label="Username"
+                  required
+                  value={newStaff.user_name}
+                  onChange={(e) => setNewStaff({ ...newStaff, user_name: e.target.value })}
+                  placeholder="johndoe"
+                />
+                <FormField
+                  label="Password"
+                  required
+                  type="password"
+                  value={newStaff.password}
+                  onChange={(e) => setNewStaff({ ...newStaff, password: e.target.value })}
+                  placeholder="••••••••"
+                />
+                
+                <div className="flex flex-col">
+                  <label className="block text-sm font-semibold text-gray-700 mb-1.5">Role</label>
+                  <select
+                    className="form-select"
+                    value={newStaff.role_id}
+                    onChange={(e) => setNewStaff({ ...newStaff, role_id: parseInt(e.target.value) })}
+                  >
+                    <option value={3}>Tenant Manager</option>
+                    <option value={4}>Tenant Staff</option>
+                  </select>
+                </div>
+
+                <FormField
+                  label="Position"
+                  value={newStaff.position}
+                  onChange={(e) => setNewStaff({ ...newStaff, position: e.target.value })}
+                  placeholder="e.g. IT Support, Accountant"
+                  containerClass="md:col-span-2"
+                />
+              </div>
+
+              <div className="mt-8 pt-6 border-t border-gray-100 flex justify-end space-x-3">
+                <Button
+                  variant="outline-secondary"
+                  onClick={() => setShowAddStaffModal(false)}
+                >
+                  Cancel
+                </Button>
+                <Button
+                  variant="success"
+                  type="submit"
+                  disabled={addingStaff}
+                  loading={addingStaff}
+                >
+                  {addingStaff ? 'Adding...' : 'Add Member'}
+                </Button>
+              </div>
+            </form>
           </div>
         </div>
       )}

@@ -31,57 +31,48 @@ class SystemConfigController {
       
       query += ' ORDER BY category, sort_order, setting_key';
 
-      db.query(query, params, (err, results) => {
-        if (err) {
-          console.error('Error fetching settings:', err);
-          return res.status(500).json({ 
-            success: false, 
-            message: 'Error fetching settings',
-            error: err.message 
-          });
+      const [results] = await db.query(query, params);
+
+      // Group by category and parse values based on data_type
+      const settings = {};
+      results.forEach(setting => {
+        if (!settings[setting.category]) {
+          settings[setting.category] = {};
         }
-
-        // Group by category and parse values based on data_type
-        const settings = {};
-        results.forEach(setting => {
-          if (!settings[setting.category]) {
-            settings[setting.category] = {};
+        
+        let parsedValue = setting.setting_value;
+        try {
+          switch (setting.data_type) {
+            case 'number':
+              parsedValue = Number(setting.setting_value);
+              break;
+            case 'boolean':
+              parsedValue = setting.setting_value.toLowerCase() === 'true';
+              break;
+            case 'json':
+            case 'array':
+              parsedValue = JSON.parse(setting.setting_value);
+              break;
+            default:
+              parsedValue = setting.setting_value;
           }
-          
-          let parsedValue = setting.setting_value;
-          try {
-            switch (setting.data_type) {
-              case 'number':
-                parsedValue = Number(setting.setting_value);
-                break;
-              case 'boolean':
-                parsedValue = setting.setting_value.toLowerCase() === 'true';
-                break;
-              case 'json':
-              case 'array':
-                parsedValue = JSON.parse(setting.setting_value);
-                break;
-              default:
-                parsedValue = setting.setting_value;
-            }
-          } catch (parseErr) {
-            console.warn(`Error parsing setting ${setting.setting_key}:`, parseErr);
-            parsedValue = setting.setting_value;
-          }
-          
-          settings[setting.category][setting.setting_key] = {
-            value: parsedValue,
-            data_type: setting.data_type,
-            description: setting.description,
-            id: setting.id
-          };
-        });
+        } catch (parseErr) {
+          console.warn(`Error parsing setting ${setting.setting_key}:`, parseErr);
+          parsedValue = setting.setting_value;
+        }
+        
+        settings[setting.category][setting.setting_key] = {
+          value: parsedValue,
+          data_type: setting.data_type,
+          description: setting.description,
+          id: setting.id
+        };
+      });
 
-        res.json({
-          success: true,
-          data: settings,
-          total: results.length
-        });
+      res.json({
+        success: true,
+        data: settings,
+        total: results.length
       });
 
     } catch (error) {
@@ -115,28 +106,19 @@ class SystemConfigController {
         ORDER BY feature_name
       `;
 
-      db.query(query, (err, results) => {
-        if (err) {
-          console.error('Error fetching feature flags:', err);
-          return res.status(500).json({ 
-            success: false, 
-            message: 'Error fetching feature flags',
-            error: err.message 
-          });
-        }
+      const [results] = await db.query(query);
 
-        // Parse JSON fields
-        const featureFlags = results.map(flag => ({
-          ...flag,
-          config_data: flag.config_data ? JSON.parse(flag.config_data) : null,
-          target_roles: flag.target_roles ? JSON.parse(flag.target_roles) : null
-        }));
+      // Parse JSON fields
+      const featureFlags = results.map(flag => ({
+        ...flag,
+        config_data: flag.config_data ? JSON.parse(flag.config_data) : null,
+        target_roles: flag.target_roles ? JSON.parse(flag.target_roles) : null
+      }));
 
-        res.json({
-          success: true,
-          data: featureFlags,
-          total: featureFlags.length
-        });
+      res.json({
+        success: true,
+        data: featureFlags,
+        total: featureFlags.length
       });
 
     } catch (error) {
@@ -166,76 +148,58 @@ class SystemConfigController {
       // Get current setting for audit log
       const getCurrentQuery = 'SELECT * FROM system_settings WHERE id = ?';
       
-      db.query(getCurrentQuery, [id], (err, currentResults) => {
-        if (err) {
-          console.error('Error fetching current setting:', err);
-          return res.status(500).json({ 
-            success: false, 
-            message: 'Error fetching current setting',
-            error: err.message 
-          });
-        }
+      const [currentResults] = await db.query(getCurrentQuery, [id]);
 
-        if (currentResults.length === 0) {
-          return res.status(404).json({ 
-            success: false, 
-            message: 'Setting not found' 
-          });
-        }
-
-        const currentSetting = currentResults[0];
-        
-        // Update the setting
-        const updateQuery = `
-          UPDATE system_settings 
-          SET setting_value = ?, 
-              description = COALESCE(?, description),
-              updated_at = CURRENT_TIMESTAMP,
-              updated_by = ?
-          WHERE id = ?
-        `;
-
-        const values = [
-          typeof setting_value === 'object' ? JSON.stringify(setting_value) : setting_value,
-          description,
-          user_id,
-          id
-        ];
-
-        db.query(updateQuery, values, (updateErr, result) => {
-          if (updateErr) {
-            console.error('Error updating setting:', updateErr);
-            return res.status(500).json({ 
-              success: false, 
-              message: 'Error updating setting',
-              error: updateErr.message 
-            });
-          }
-
-          // Log the change
-          const auditData = {
-            old_value: currentSetting.setting_value,
-            new_value: typeof setting_value === 'object' ? JSON.stringify(setting_value) : setting_value,
-            setting_key: currentSetting.setting_key,
-            category: currentSetting.category
-          };
-
-          const auditQuery = `
-            INSERT INTO config_audit_log (user_id, category, changes, created_at)
-            VALUES (?, ?, ?, CURRENT_TIMESTAMP)
-          `;
-
-          db.query(auditQuery, [user_id, 'system_settings', JSON.stringify(auditData)], (auditErr) => {
-            if (auditErr) {
-              console.warn('Error logging audit:', auditErr);
-            }
-          });
-
-          res.json({
-            success: true,
-            message: 'Setting updated successfully'
-          });
+      if (currentResults.length === 0) {
+        return res.status(404).json({ 
+          success: false, 
+          message: 'Setting not found' 
         });
+      }
+
+      const currentSetting = currentResults[0];
+      
+      // Update the setting
+      const updateQuery = `
+        UPDATE system_settings 
+        SET setting_value = ?, 
+            description = COALESCE(?, description),
+            updated_at = CURRENT_TIMESTAMP,
+            updated_by = ?
+        WHERE id = ?
+      `;
+
+      const values = [
+        typeof setting_value === 'object' ? JSON.stringify(setting_value) : setting_value,
+        description,
+        user_id,
+        id
+      ];
+
+      await db.query(updateQuery, values);
+
+      // Log the change
+      const auditData = {
+        old_value: currentSetting.setting_value,
+        new_value: typeof setting_value === 'object' ? JSON.stringify(setting_value) : setting_value,
+        setting_key: currentSetting.setting_key,
+        category: currentSetting.category
+      };
+
+      const auditQuery = `
+        INSERT INTO config_audit_log (user_id, category, changes, created_at)
+        VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+      `;
+
+      try {
+        await db.query(auditQuery, [user_id, 'system_settings', JSON.stringify(auditData)]);
+      } catch (auditErr) {
+        console.warn('Error logging audit:', auditErr);
+      }
+
+      res.json({
+        success: true,
+        message: 'Setting updated successfully'
       });
 
     } catch (error) {
@@ -268,45 +232,36 @@ class SystemConfigController {
         WHERE id = ?
       `;
 
-      db.query(query, [is_enabled, id], (err, result) => {
-        if (err) {
-          console.error('Error updating feature flag:', err);
-          return res.status(500).json({ 
-            success: false, 
-            message: 'Error updating feature flag',
-            error: err.message 
-          });
-        }
+      const [result] = await db.query(query, [is_enabled, id]);
 
-        if (result.affectedRows === 0) {
-          return res.status(404).json({ 
-            success: false, 
-            message: 'Feature flag not found' 
-          });
-        }
-
-        // Log the change
-        const auditData = {
-          action: 'toggle_feature_flag',
-          feature_flag_id: id,
-          new_state: is_enabled
-        };
-
-        const auditQuery = `
-          INSERT INTO config_audit_log (user_id, category, changes, created_at)
-          VALUES (?, ?, ?, CURRENT_TIMESTAMP)
-        `;
-
-        db.query(auditQuery, [user_id, 'feature_flags', JSON.stringify(auditData)], (auditErr) => {
-          if (auditErr) {
-            console.warn('Error logging audit:', auditErr);
-          }
+      if (result.affectedRows === 0) {
+        return res.status(404).json({ 
+          success: false, 
+          message: 'Feature flag not found' 
         });
+      }
 
-        res.json({
-          success: true,
-          message: `Feature flag ${is_enabled ? 'enabled' : 'disabled'} successfully`
-        });
+      // Log the change
+      const auditData = {
+        action: 'toggle_feature_flag',
+        feature_flag_id: id,
+        new_state: is_enabled
+      };
+
+      const auditQuery = `
+        INSERT INTO config_audit_log (user_id, category, changes, created_at)
+        VALUES (?, ?, ?, CURRENT_TIMESTAMP)
+      `;
+
+      try {
+        await db.query(auditQuery, [user_id, 'feature_flags', JSON.stringify(auditData)]);
+      } catch (auditErr) {
+        console.warn('Error logging audit:', auditErr);
+      }
+
+      res.json({
+        success: true,
+        message: `Feature flag ${is_enabled ? 'enabled' : 'disabled'} successfully`
       });
 
     } catch (error) {
@@ -340,86 +295,67 @@ class SystemConfigController {
         AND (end_date IS NULL OR end_date >= NOW())
       `;
 
-      db.query(settingsQuery, (settingsErr, settingsResults) => {
-        if (settingsErr) {
-          console.error('Error fetching settings:', settingsErr);
-          return res.status(500).json({ 
-            success: false, 
-            message: 'Error fetching settings',
-            error: settingsErr.message 
-          });
+      const [settingsResults] = await db.query(settingsQuery);
+      const [flagsResults] = await db.query(flagsQuery);
+
+      // Process settings
+      const config = {};
+      settingsResults.forEach(setting => {
+        if (!config[setting.category]) {
+          config[setting.category] = {};
         }
-
-        db.query(flagsQuery, (flagsErr, flagsResults) => {
-          if (flagsErr) {
-            console.error('Error fetching feature flags:', flagsErr);
-            return res.status(500).json({ 
-              success: false, 
-              message: 'Error fetching feature flags',
-              error: flagsErr.message 
-            });
+        
+        let parsedValue = setting.setting_value;
+        try {
+          switch (setting.data_type) {
+            case 'number':
+              parsedValue = Number(setting.setting_value);
+              break;
+            case 'boolean':
+              parsedValue = setting.setting_value.toLowerCase() === 'true';
+              break;
+            case 'json':
+            case 'array':
+              parsedValue = JSON.parse(setting.setting_value);
+              break;
           }
+        } catch (parseErr) {
+          console.warn(`Error parsing setting ${setting.setting_key}:`, parseErr);
+        }
+        
+        config[setting.category][setting.setting_key] = parsedValue;
+      });
 
-          // Process settings
-          const config = {};
-          settingsResults.forEach(setting => {
-            if (!config[setting.category]) {
-              config[setting.category] = {};
+      // Process feature flags
+      const features = {};
+      flagsResults.forEach(flag => {
+        let isEnabled = flag.is_enabled;
+        
+        // Check role-based targeting
+        if (flag.target_roles && role_id) {
+          try {
+            const targetRoles = JSON.parse(flag.target_roles);
+            if (Array.isArray(targetRoles) && !targetRoles.includes(parseInt(role_id))) {
+              isEnabled = false;
             }
-            
-            let parsedValue = setting.setting_value;
-            try {
-              switch (setting.data_type) {
-                case 'number':
-                  parsedValue = Number(setting.setting_value);
-                  break;
-                case 'boolean':
-                  parsedValue = setting.setting_value.toLowerCase() === 'true';
-                  break;
-                case 'json':
-                case 'array':
-                  parsedValue = JSON.parse(setting.setting_value);
-                  break;
-              }
-            } catch (parseErr) {
-              console.warn(`Error parsing setting ${setting.setting_key}:`, parseErr);
-            }
-            
-            config[setting.category][setting.setting_key] = parsedValue;
-          });
+          } catch (parseErr) {
+            console.warn(`Error parsing target_roles for ${flag.feature_name}:`, parseErr);
+          }
+        }
+        
+        features[flag.feature_name] = {
+          enabled: isEnabled,
+          config: flag.config_data ? JSON.parse(flag.config_data) : null
+        };
+      });
 
-          // Process feature flags
-          const features = {};
-          flagsResults.forEach(flag => {
-            let isEnabled = flag.is_enabled;
-            
-            // Check role-based targeting
-            if (flag.target_roles && role_id) {
-              try {
-                const targetRoles = JSON.parse(flag.target_roles);
-                if (Array.isArray(targetRoles) && !targetRoles.includes(parseInt(role_id))) {
-                  isEnabled = false;
-                }
-              } catch (parseErr) {
-                console.warn(`Error parsing target_roles for ${flag.feature_name}:`, parseErr);
-              }
-            }
-            
-            features[flag.feature_name] = {
-              enabled: isEnabled,
-              config: flag.config_data ? JSON.parse(flag.config_data) : null
-            };
-          });
-
-          res.json({
-            success: true,
-            data: {
-              settings: config,
-              features: features,
-              timestamp: new Date().toISOString()
-            }
-          });
-        });
+      res.json({
+        success: true,
+        data: {
+          settings: config,
+          features: features,
+          timestamp: new Date().toISOString()
+        }
       });
 
     } catch (error) {
@@ -443,20 +379,11 @@ class SystemConfigController {
         ORDER BY category
       `;
 
-      db.query(query, (err, results) => {
-        if (err) {
-          console.error('Error fetching categories:', err);
-          return res.status(500).json({ 
-            success: false, 
-            message: 'Error fetching categories',
-            error: err.message 
-          });
-        }
+      const [results] = await db.query(query);
 
-        res.json({
-          success: true,
-          data: results
-        });
+      res.json({
+        success: true,
+        data: results
       });
 
     } catch (error) {
@@ -496,31 +423,22 @@ class SystemConfigController {
       query += ' ORDER BY cal.created_at DESC LIMIT ? OFFSET ?';
       params.push(parseInt(limit), parseInt(offset));
 
-      db.query(query, params, (err, results) => {
-        if (err) {
-          console.error('Error fetching audit log:', err);
-          return res.status(500).json({ 
-            success: false, 
-            message: 'Error fetching audit log',
-            error: err.message 
-          });
+      const [results] = await db.query(query, params);
+
+      // Parse changes JSON
+      const auditLog = results.map(entry => ({
+        ...entry,
+        changes: entry.changes ? JSON.parse(entry.changes) : null
+      }));
+
+      res.json({
+        success: true,
+        data: auditLog,
+        pagination: {
+          page: parseInt(page),
+          limit: parseInt(limit),
+          total: auditLog.length > 0 ? results[0].total_count || auditLog.length : 0 // Fallback if no total_count logic is fully implemented, though the response is fine.
         }
-
-        // Parse changes JSON
-        const auditLog = results.map(entry => ({
-          ...entry,
-          changes: entry.changes ? JSON.parse(entry.changes) : null
-        }));
-
-        res.json({
-          success: true,
-          data: auditLog,
-          pagination: {
-            page: parseInt(page),
-            limit: parseInt(limit),
-            total: auditLog.length
-          }
-        });
       });
 
     } catch (error) {

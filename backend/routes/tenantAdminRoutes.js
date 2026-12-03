@@ -221,12 +221,18 @@ router.get('/:tenantId/admin/activities', verifyToken, async (req, res) => {
     const total = await tenantAdminController.executeQuery(totalQuery, queryParams.slice(0, -2));
 
     // Process activities
-    const processedActivities = activities.map(activity => ({
-      ...activity,
-      user_name: activity.user_name || 'System',
-      full_name: `${activity.fname || ''} ${activity.lname || ''}`.trim() || activity.user_name || 'System',
-      metadata: activity.metadata ? JSON.parse(activity.metadata) : {}
-    }));
+    const processedActivities = activities.map(activity => {
+      let parsedMetadata = activity.metadata;
+      if (typeof activity.metadata === 'string' && activity.metadata) {
+        try { parsedMetadata = JSON.parse(activity.metadata); } catch(e) {}
+      }
+      return {
+        ...activity,
+        user_name: activity.user_name || 'System',
+        full_name: `${activity.fname || ''} ${activity.lname || ''}`.trim() || activity.user_name || 'System',
+        metadata: parsedMetadata || {}
+      };
+    });
 
     return tenantAdminController.paginated(res, processedActivities, total[0].total, page, limit, 'Activities retrieved successfully');
 

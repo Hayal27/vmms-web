@@ -52,7 +52,8 @@ class AuthController extends BaseController {
                         role_id: user.role_id,
                         user_name: user.user_name,
                         name: user.name,
-                        role_name: user.role_name
+                        role_name: user.role_name,
+                        tenant_id: user.tenant_id
                     },
                     JWT_SECRET_KEY,
                     { expiresIn: '24h' }

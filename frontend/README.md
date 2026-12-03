@@ -72,12 +72,14 @@ src/
 ## 🚀 Quick Start
 
 ### Prerequisites
-- Node.js 18+ 
+
+- Node.js 18+
 - npm or yarn
 
 ### Installation & Setup
 
 1. **Clone and Install**
+
    ```bash
    git clone <repository-url>
    cd vmms/frontend
@@ -85,12 +87,14 @@ src/
    ```
 
 2. **Environment Configuration**
+
    ```bash
    cp .env.example .env
    # Edit .env with your configuration
    ```
 
 3. **Development Server**
+
    ```bash
    npm run dev
    # Opens http://localhost:5173
@@ -105,6 +109,7 @@ src/
 ## 🎯 Core VMMS Features
 
 ### Ethiopian IT Park Operations
+
 - **🏢 Tenant Management** - Complete management of 15 Ethiopian IT Park companies
 - **👥 Visitor Management** - Pre-registration, check-in/out, QR code scanning, host notifications
 - **📦 Material Management** - Delivery tracking, QR scanning, approval workflows
@@ -115,6 +120,7 @@ src/
 - **🌍 Ethiopian Compliance** - Multi-language support, local timezone, business rules
 
 ### Professional Features
+
 - **Advanced Search & Filtering** - Real-time search across all modules
 - **Bulk Operations** - Multi-select actions for efficient management
 - **Export Capabilities** - Data export for reporting and compliance
@@ -125,6 +131,7 @@ src/
 ## ⚙️ Configuration System
 
 ### SystemConfig.js - Single Source of Truth
+
 All application features are controlled through centralized configuration:
 
 ```javascript
@@ -137,29 +144,30 @@ const SystemConfig = {
     enableTenantManagement: true,
     enableQRCodeScanning: true,
     enableBulkOperations: true,
-    enableRealTimeUpdates: true
+    enableRealTimeUpdates: true,
   },
-  
+
   // Ethiopian IT Park Settings
   park: {
-    name: 'Ethiopian IT Park Corporation',
-    timezone: 'Africa/Addis_Ababa',
-    languages: ['en', 'am'],
-    currency: 'ETB'
+    name: "Ethiopian IT Park Corporation",
+    timezone: "Africa/Addis_Ababa",
+    languages: ["en", "am"],
+    currency: "ETB",
   },
-  
+
   // UI Configuration
   ui: {
-    theme: 'ethiopian-it-park',
-    primaryColor: '#0C7C92',
-    secondaryColor: '#6EC9C4',
+    theme: "ethiopian-it-park",
+    primaryColor: "#0C7C92",
+    secondaryColor: "#6EC9C4",
     enableAnimations: true,
-    mobileOptimized: true
-  }
+    mobileOptimized: true,
+  },
 };
 ```
 
 ### Environment Configuration
+
 - `.env.example` - Complete configuration template
 - `REACT_APP_API_BASE_URL` - Backend API endpoint
 - `REACT_APP_PARK_NAME` - Ethiopian IT Park Corporation
@@ -168,6 +176,7 @@ const SystemConfig = {
 ## 🧩 Atomic Design System
 
 ### Component Hierarchy
+
 - **Atoms** - Button, Input, Badge, QRCode, StatusIndicator
 - **Molecules** - SearchBar, FilterPanel, StatsCard, TenantCard
 - **Organisms** - EnterpriseSidebar, DataTable, VisitorDashboard, MaterialTracker
@@ -175,23 +184,25 @@ const SystemConfig = {
 - **Pages** - TenantsList, VisitorRegistration, MaterialTracking
 
 ### VMMS-Specific Components
+
 ```jsx
 // Tenant Management
-import { TenantsList } from '@/domains/tenants/pages';
+import { TenantsList } from "@/domains/tenants/pages";
 
 // Visitor Operations
-import { VisitorCheckIn, VisitorDashboard } from '@/domains/visitors/pages';
+import { VisitorCheckIn, VisitorDashboard } from "@/domains/visitors/pages";
 
 // Material Tracking
-import { MaterialScanner, MaterialDashboard } from '@/domains/materials/pages';
+import { MaterialScanner, MaterialDashboard } from "@/domains/materials/pages";
 
 // Shared Components
-import { QRCodeGenerator, StatusBadge } from '@/shared/components/atoms';
+import { QRCodeGenerator, StatusBadge } from "@/shared/components/atoms";
 ```
 
 ## 🎯 Domain Architecture
 
 ### VMMS Business Domains
+
 1. **Tenants** - Ethiopian IT Park company management (15 companies)
 2. **Visitors** - Complete visitor lifecycle (pre-registration → check-out)
 3. **Materials** - Material delivery tracking and QR scanning
@@ -199,7 +210,9 @@ import { QRCodeGenerator, StatusBadge } from '@/shared/components/atoms';
 5. **Dashboard** - Real-time operational overview and analytics
 
 ### Domain Structure
+
 Each domain follows Clean Architecture patterns:
+
 ```
 domains/tenants/
 ├── pages/              # React pages (TenantsList.jsx)
@@ -212,6 +225,7 @@ domains/tenants/
 ## 🔧 Development Guidelines
 
 ### Code Standards
+
 - **ESLint + Prettier** - Automated code formatting
 - **Clean Architecture** - Strict layer separation
 - **SOLID Principles** - Applied throughout
@@ -219,6 +233,7 @@ domains/tenants/
 - **Configuration-Driven** - Avoid hardcoded values
 
 ### Adding New Features
+
 1. Determine appropriate domain
 2. Follow atomic design principles
 3. Add configuration options
@@ -227,31 +242,34 @@ domains/tenants/
 
 ## 📊 VMMS Implementation Status
 
-| Module | Implementation | Status |
-|--------|---------------|--------|
-| Tenant Management | Complete (TenantsList.jsx) | ✅ Production Ready |
-| Visitor Management | Complete (4 components) | ✅ Production Ready |
-| Material Management | In Progress | 🔄 Development |
-| Approval Workflows | Planned | 📋 Backlog |
-| Real-time Dashboard | Complete | ✅ Production Ready |
-| Clean Architecture | 100% Compliance | ✅ Perfect |
-| Ethiopian IT Park Integration | Complete | ✅ Perfect |
+| Module                        | Implementation             | Status              |
+| ----------------------------- | -------------------------- | ------------------- |
+| Tenant Management             | Complete (TenantsList.jsx) | ✅ Production Ready |
+| Visitor Management            | Complete (4 components)    | ✅ Production Ready |
+| Material Management           | In Progress                | 🔄 Development      |
+| Approval Workflows            | Planned                    | 📋 Backlog          |
+| Real-time Dashboard           | Complete                   | ✅ Production Ready |
+| Clean Architecture            | 100% Compliance            | ✅ Perfect          |
+| Ethiopian IT Park Integration | Complete                   | ✅ Perfect          |
 
 ## 🛠️ Technology Stack
 
 ### Core Technologies
+
 - **React 18.2.0** - Modern React with hooks and concurrent features
 - **Vite 4.4.5** - Lightning-fast build tool and dev server
 - **TailwindCSS 3.3.0** - Utility-first CSS framework with Ethiopian IT Park theme
 - **React Router DOM 6.15.0** - Client-side routing with protected routes
 
 ### UI & Design
-- **Bootstrap Icons** - Consistent iconography (bi-* classes)
+
+- **Bootstrap Icons** - Consistent iconography (bi-\* classes)
 - **Custom Ethiopian Theme** - Ethiopian IT Park Corporation branding (#0C7C92, #6EC9C4)
 - **Responsive Design** - Mobile-first approach for gate operations
 - **Accessibility** - WCAG 2.1 AA compliant
 
 ### State Management & API
+
 - **React Context API** - Authentication and theme management
 - **Custom Hooks** - Domain-specific business logic
 - **Axios** - HTTP client for backend API integration
@@ -260,12 +278,14 @@ domains/tenants/
 ## 📚 Documentation
 
 ### Available Documentation
+
 - `backend/README.md` - Complete backend API documentation
 - `frontend/README.md` - This comprehensive frontend guide
 - `SystemConfig.js` - Inline configuration documentation
 - Component JSDoc - Comprehensive component documentation
 
 ### Ethiopian IT Park Specific
+
 - Multi-language support documentation (English/Amharic)
 - Local compliance and business rules
 - Tenant branding system guide
@@ -274,6 +294,7 @@ domains/tenants/
 ## 🚀 Production Deployment
 
 ### Build for Production
+
 ```bash
 # Install dependencies
 npm ci --production
@@ -285,6 +306,7 @@ npm run build
 ```
 
 ### Static File Serving
+
 ```bash
 # Using Node.js serve
 npm install -g serve
@@ -298,27 +320,28 @@ cd dist && php -S localhost:3000
 ```
 
 ### Nginx Configuration (Recommended)
+
 ```nginx
 server {
     listen 80;
     server_name your-domain.com;
     root /var/www/vmms/frontend/dist;
     index index.html;
-    
+
     # Handle client-side routing
     location / {
         try_files $uri $uri/ /index.html;
     }
-    
+
     # Cache static assets
     location ~* \.(js|css|png|jpg|jpeg|gif|ico|svg)$ {
         expires 1y;
         add_header Cache-Control "public, immutable";
     }
-    
+
     # API proxy to backend
     location /api {
-        proxy_pass http://localhost:5000;
+        proxy_pass https://api.vmms.ethiopianitpark.et;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -328,24 +351,25 @@ server {
         proxy_set_header X-Forwarded-Proto $scheme;
         proxy_cache_bypass $http_upgrade;
     }
-    
+
     # Security headers
     add_header X-Frame-Options "SAMEORIGIN" always;
     add_header X-XSS-Protection "1; mode=block" always;
     add_header X-Content-Type-Options "nosniff" always;
     add_header Referrer-Policy "no-referrer-when-downgrade" always;
-    
+
     # Gzip compression
     gzip on;
     gzip_vary on;
     gzip_min_length 1024;
-    gzip_types text/plain text/css text/xml text/javascript 
-               application/x-javascript application/xml+rss 
+    gzip_types text/plain text/css text/xml text/javascript
+               application/x-javascript application/xml+rss
                application/javascript;
 }
 ```
 
 ### Environment Configuration
+
 ```bash
 # Production Environment Variables (.env)
 VITE_API_URL=https://api.ethiopianpark.com/api
@@ -358,6 +382,7 @@ VITE_TIMEZONE=Africa/Addis_Ababa
 ```
 
 ### Security Configuration
+
 - **HTTPS Only**: All production deployments must use HTTPS
 - **API Security**: Backend API must be secured with proper authentication
 - **Content Security Policy**: Implemented via Nginx configuration
@@ -367,6 +392,7 @@ VITE_TIMEZONE=Africa/Addis_Ababa
 ## 🤝 Contributing
 
 ### Development Workflow for Ethiopian IT Park
+
 1. **Follow Clean Architecture** - Maintain strict layer separation
 2. **Ethiopian Compliance** - Ensure all features meet local requirements
 3. **Configuration-Driven** - Use SystemConfig.js for all settings
@@ -375,6 +401,7 @@ VITE_TIMEZONE=Africa/Addis_Ababa
 6. **Comprehensive Testing** - Test all Ethiopian IT Park scenarios
 
 ### Code Standards
+
 - ESLint + Prettier for consistent formatting
 - Clean Architecture principles strictly enforced
 - Domain-Driven Design with clear boundaries
@@ -392,7 +419,7 @@ VITE_APP_VERSION=3.0.0
 VITE_APP_DESCRIPTION=Visitor & Material Management System
 
 # API Configuration
-VITE_API_BASE_URL=http://localhost:5000/api
+VITE_API_BASE_URL=https://api.vmms.ethiopianitpark.et/api
 VITE_WEBSOCKET_URL=ws://localhost:5000
 VITE_API_TIMEOUT=30000
 
@@ -422,6 +449,7 @@ VITE_ORGANIZATION_CODE=EITPC
 ```
 
 ### Port Configuration
+
 - **Frontend Dev**: Port 5173 (Vite development server)
 - **Backend API**: Port 5000 (API communication)
 - **WebSocket**: Port 5000 (Real-time features)
@@ -430,6 +458,7 @@ VITE_ORGANIZATION_CODE=EITPC
 ## 🚀 Deployment
 
 ### Environment Setup
+
 1. **Dependencies**: Run `npm install`
 2. **Environment**: Configure `.env.local` with API endpoints
 3. **Development**: Run `npm run dev`
@@ -437,6 +466,7 @@ VITE_ORGANIZATION_CODE=EITPC
 5. **Preview**: Run `npm run preview`
 
 ### Production Configuration
+
 ```bash
 # Environment Variables (.env.local)
 VITE_API_BASE_URL=https://api.your-domain.com/api
@@ -446,12 +476,14 @@ VITE_ORGANIZATION_NAME=Ethiopian IT Park Corporation
 ```
 
 ### Platform Support
+
 - **Static Hosting**: Netlify, Vercel, GitHub Pages
 - **Cloud Deployment**: AWS S3, Azure Static Web Apps, Google Cloud Storage
 - **CDN Integration**: CloudFlare, AWS CloudFront
 - **Container Deployment**: Docker, Kubernetes
 
 ### Build Optimization
+
 - **Code Splitting**: Automatic route-based splitting
 - **Tree Shaking**: Unused code elimination
 - **Asset Optimization**: Image compression and lazy loading
@@ -460,12 +492,14 @@ VITE_ORGANIZATION_NAME=Ethiopian IT Park Corporation
 ## 📞 Support & Contact
 
 ### Ethiopian IT Park Corporation
+
 - **System Owner**: Ethiopian IT Park Corporation
 - **Location**: Addis Ababa, Ethiopia
 - **Timezone**: Africa/Addis_Ababa (EAT)
 - **Languages**: English, Amharic
 
 ### Technical Support
+
 - **Architecture**: Clean Architecture with Domain-Driven Design
 - **Framework**: React 18.2.0 with modern patterns
 - **Deployment**: Production-ready with comprehensive error handling

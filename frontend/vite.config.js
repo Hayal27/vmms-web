@@ -27,7 +27,7 @@ export default defineConfig({
     open: true,
     proxy: {
       '/api': {
-        target: 'http://localhost:5000',
+        target: 'https://api.vmms.ethiopianitpark.et',
         changeOrigin: true,
         secure: false,
         configure: (proxy, _options) => {

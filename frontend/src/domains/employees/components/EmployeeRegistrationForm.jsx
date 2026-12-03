@@ -1,9 +1,17 @@
-import Axios from "axios";
 import React, { useEffect, useState } from "react";
+import { useLocation, useNavigate } from "react-router-dom";
 import { useTheme } from "../../../shared/services/ThemeService";
+import httpClient from "../../../infrastructure/api/HttpClient";
 
 const EmployeeRegistration = ({ sidebarState: propSidebarState }) => {
   const { getThemeClasses } = useTheme();
+  const location = useLocation();
+  const navigate = useNavigate();
+
+  // Detect edit mode: employee passed via router state
+  const editEmployee = location.state?.employee || null;
+  const isEditMode = !!editEmployee;
+
   // State for roles, departments, supervisors, success message, error message, and form data
   const [roles, setRoles] = useState([]);
   const [departments, setDepartments] = useState([]);
@@ -21,15 +29,15 @@ const EmployeeRegistration = ({ sidebarState: propSidebarState }) => {
   });
 
   const [data, setData] = useState({
-    name: "",
-    role_id: "",
-    department_id: "",
-    supervisor_id: "",
-    fname: "",
-    lname: "",
-    email: "",
-    phone: "",
-    sex: "",
+    name: editEmployee?.name || "",
+    role_id: editEmployee?.role_id || "",
+    department_id: editEmployee?.department_id || "",
+    supervisor_id: editEmployee?.supervisor_id || "",
+    fname: editEmployee?.fname || "",
+    lname: editEmployee?.lname || "",
+    email: editEmployee?.email || "",
+    phone: editEmployee?.phone || "",
+    sex: editEmployee?.sex || "",
   });
 
   // Listen for sidebar state changes
@@ -58,8 +66,9 @@ const EmployeeRegistration = ({ sidebarState: propSidebarState }) => {
   useEffect(() => {
     const fetchRoles = async () => {
       try {
-        const response = await Axios.get("http://localhost:5000/api/roles");
-        setRoles(response.data);
+        const response = await httpClient.get("/roles");
+        const list = Array.isArray(response.data) ? response.data : (response.data.roles || response.data.data || []);
+        setRoles(list);
       } catch (error) {
         console.error("Error fetching roles:", error);
       }
@@ -67,8 +76,9 @@ const EmployeeRegistration = ({ sidebarState: propSidebarState }) => {
 
     const fetchDepartments = async () => {
       try {
-        const response = await Axios.get("http://localhost:5000/api/departments");
-        setDepartments(response.data);
+        const response = await httpClient.get("/departments");
+        const list = Array.isArray(response.data) ? response.data : (response.data.departments || response.data.data || []);
+        setDepartments(list);
       } catch (error) {
         console.error("Error fetching departments:", error);
       }
@@ -76,8 +86,9 @@ const EmployeeRegistration = ({ sidebarState: propSidebarState }) => {
 
     const fetchSupervisors = async () => {
       try {
-        const response = await Axios.get("http://localhost:5000/api/supervisors");
-        setSupervisors(response.data);
+        const response = await httpClient.get("/supervisors");
+        const list = Array.isArray(response.data) ? response.data : (response.data.supervisors || response.data.data || []);
+        setSupervisors(list);
       } catch (error) {
         console.error("Error fetching supervisors:", error);
       }
@@ -147,7 +158,7 @@ const EmployeeRegistration = ({ sidebarState: propSidebarState }) => {
     }
   };
 
-  // Enhanced submit function with validation
+  // Enhanced submit function with validation — handles both ADD and EDIT
   const submit = async (e) => {
     e.preventDefault();
 
@@ -164,17 +175,25 @@ const EmployeeRegistration = ({ sidebarState: propSidebarState }) => {
     setFormErrors({});
 
     try {
-      const response = await Axios.post("http://localhost:5000/api/addEmployee", data);
-      console.log(response.data);
-
-      if (response.data.message && response.data.message.includes('error')) {
-        setErrorMessage(response.data.message);
-        setSuccessMessage("");
+      let response;
+      if (isEditMode) {
+        // UPDATE existing employee
+        response = await httpClient.put(
+          `/employees/${editEmployee.employee_id}`,
+          data
+        );
+        setSuccessMessage("Employee updated successfully!");
       } else {
+        // ADD new employee
+        response = await httpClient.post("/addEmployee", data);
         setSuccessMessage("Employee successfully registered! User account created with default credentials.");
-        setErrorMessage("");
+      }
 
-        // Reset form
+      console.log(response.data);
+      setErrorMessage("");
+
+      if (!isEditMode) {
+        // Reset form only for new registrations
         setData({
           name: "",
           role_id: "",
@@ -186,15 +205,20 @@ const EmployeeRegistration = ({ sidebarState: propSidebarState }) => {
           phone: "",
           sex: "",
         });
-
-        // Auto-hide success message after 5 seconds
-        setTimeout(() => {
-          setSuccessMessage("");
-        }, 5000);
       }
+
+      // Navigate back to the employee list after a short delay
+      setTimeout(() => {
+        navigate('/EmployeeTable');
+      }, 1500);
+
     } catch (error) {
-      console.error("Registration error:", error);
-      setErrorMessage("An error occurred during registration. Please try again.");
+      console.error("Registration/Update error:", error);
+      setErrorMessage(
+        isEditMode
+          ? "An error occurred while updating. Please try again."
+          : "An error occurred during registration. Please try again."
+      );
       setSuccessMessage("");
     } finally {
       setLoading(false);
@@ -226,15 +250,18 @@ const EmployeeRegistration = ({ sidebarState: propSidebarState }) => {
             <div className="flex flex-col lg:flex-row lg:items-center lg:justify-between gap-6">
               <div className="flex-1">
                 <div className="flex items-center gap-4 mb-3">
-                  <div className="p-3 bg-gradient-to-br from-emerald-500 to-teal-600 rounded-xl shadow-lg">
-                    <i className="bi bi-person-plus text-white text-2xl"></i>
+                  <div className="p-3 bg-gradient-to-br from-[#075985] to-[#0c4a6e] rounded-xl shadow-lg">
+                    <i className={`bi ${isEditMode ? 'bi-pencil-square' : 'bi-person-plus'} text-white text-2xl`}></i>
                   </div>
                   <div>
                     <h1 className="text-3xl font-bold text-slate-900 mb-1">
-                      Employee Registration
+                      {isEditMode ? 'Edit Employee' : 'Employee Registration'}
                     </h1>
                     <p className="text-slate-600">
-                      Register new employees with comprehensive profile and role management
+                      {isEditMode
+                        ? `Updating details for ${editEmployee?.name || 'employee'}`
+                        : 'Register new employees with comprehensive profile and role management'
+                      }
                     </p>
                   </div>
                   {sidebarState.isCollapsed && (
@@ -264,7 +291,7 @@ const EmployeeRegistration = ({ sidebarState: propSidebarState }) => {
                       <div className="flex items-center">
                         <i className="bi bi-chevron-right text-slate-400 mx-1"></i>
                         <span className="text-sm font-medium text-slate-900 px-2 py-1 bg-slate-100 rounded-md">
-                          Register Employee
+                          {isEditMode ? 'Edit Employee' : 'Register Employee'}
                         </span>
                       </div>
                     </li>
@@ -564,41 +591,26 @@ const EmployeeRegistration = ({ sidebarState: propSidebarState }) => {
                   <button
                     type="button"
                     className="px-6 py-3 text-slate-700 bg-white border border-slate-300 rounded-xl hover:bg-slate-50 hover:border-slate-400 transition-all duration-200 font-medium"
-                    onClick={() => {
-                      setData({
-                        name: "",
-                        role_id: "",
-                        department_id: "",
-                        supervisor_id: "",
-                        fname: "",
-                        lname: "",
-                        email: "",
-                        phone: "",
-                        sex: "",
-                      });
-                      setFormErrors({});
-                      setSuccessMessage("");
-                      setErrorMessage("");
-                    }}
+                    onClick={() => navigate('/EmployeeTable')}
                   >
-                    <i className="bi bi-arrow-clockwise mr-2"></i>
-                    Reset Form
+                    <i className="bi bi-arrow-left mr-2"></i>
+                    Back to List
                   </button>
 
                   <button
                     type="submit"
                     disabled={loading}
-                    className="px-6 py-3 bg-gradient-to-r from-emerald-600 to-emerald-700 hover:from-emerald-700 hover:to-emerald-800 text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 disabled:transform-none"
+                    className="px-6 py-3 bg-gradient-to-r from-[#075985] to-[#0c4a6e] hover:from-[#0369a1] hover:to-[#075985] text-white font-semibold rounded-xl transition-all duration-200 shadow-lg hover:shadow-xl disabled:opacity-50 disabled:cursor-not-allowed transform hover:scale-105 disabled:transform-none"
                   >
                     {loading ? (
                       <>
                         <div className="animate-spin rounded-full h-5 w-5 border-2 border-white border-t-transparent mr-2 inline-block"></div>
-                        Registering...
+                        {isEditMode ? 'Saving...' : 'Registering...'}
                       </>
                     ) : (
                       <>
-                        <i className="bi bi-person-plus mr-2"></i>
-                        Register Employee
+                        <i className={`bi ${isEditMode ? 'bi-check-lg' : 'bi-person-plus'} mr-2`}></i>
+                        {isEditMode ? 'Save Changes' : 'Register Employee'}
                       </>
                     )}
                   </button>

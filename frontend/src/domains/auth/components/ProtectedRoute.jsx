@@ -52,7 +52,26 @@ const ProtectedRoute = ({ children, path }) => {
 
   // Check if user has permission to view this path
   const routePath = path || location.pathname;
-  const hasPermission = hasViewPermission(routePath);
+  
+  // Basic bypasses for essential routes that all authenticated users should access
+  // and specialized tenant-facing routes for roles 3 and 4
+  const isTenantStaff = state.role_id === 3 || state.role_id === 4;
+  const isEssentialRoute = [
+    '/', 
+    '/dashboard', 
+    '/tenantprofile'
+  ].includes(routePath);
+  
+  const isTenantRoute = isTenantStaff && [
+    '/material-dashboard-tenant',
+    '/materials-list-tenant',
+    '/material-registration-tenant'
+  ].includes(routePath);
+  
+  // Admin bypass
+  const isAdmin = state.role_id === 1 || state.role_id === 2;
+  
+  const hasPermission = isEssentialRoute || isTenantRoute || isAdmin || hasViewPermission(routePath);
 
   if (!hasPermission) {
     console.log('🚫 ProtectedRoute: Access denied for path:', routePath);
