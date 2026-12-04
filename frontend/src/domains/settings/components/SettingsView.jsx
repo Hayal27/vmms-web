@@ -64,7 +64,7 @@ const Settings = () => {
   const fetchSettings = async () => {
     try {
       // Simulate API call - replace with actual endpoint
-      // const response = await axios.get('https://api.vmms.ethiopianitpark.et/api/settings');
+      // const response = await axios.get('http://localhost:5000/api/settings');
       // setSettings(response.data);
     } catch (error) {
       console.error('Error fetching settings:', error);
@@ -74,7 +74,7 @@ const Settings = () => {
   const fetchSystemInfo = async () => {
     try {
       // Simulate API call - replace with actual endpoint
-      // const response = await axios.get('https://api.vmms.ethiopianitpark.et/api/system-info');
+      // const response = await axios.get('http://localhost:5000/api/system-info');
       // setSystemInfo(response.data);
     } catch (error) {
       console.error('Error fetching system info:', error);
@@ -97,7 +97,7 @@ const Settings = () => {
       setSaveMessage('');
 
       // Simulate API call - replace with actual endpoint
-      // await axios.put('https://api.vmms.ethiopianitpark.et/api/settings', settings);
+      // await axios.put('http://localhost:5000/api/settings', settings);
 
       // Simulate save delay
       await new Promise(resolve => setTimeout(resolve, 1000));
@@ -515,31 +515,31 @@ const Settings = () => {
       <div className="px-6 py-4">
         {saveMessage && (
           <div className={`mb-6 p-4 border-l-4 rounded-r-xl shadow-sm animate-slide-down ${saveMessage.includes('Error')
-              ? 'bg-red-50 border-red-500'
-              : 'bg-green-50 border-green-500'
+            ? 'bg-red-50 border-red-500'
+            : 'bg-green-50 border-green-500'
             }`}>
             <div className="flex items-start">
               <div className="flex-shrink-0">
                 <div className={`w-10 h-10 rounded-full flex items-center justify-center ${saveMessage.includes('Error')
-                    ? 'bg-red-100'
-                    : 'bg-green-100'
+                  ? 'bg-red-100'
+                  : 'bg-green-100'
                   }`}>
                   <i className={`bi ${saveMessage.includes('Error')
-                      ? 'bi-exclamation-triangle text-red-600'
-                      : 'bi-check-circle text-green-600'
+                    ? 'bi-exclamation-triangle text-red-600'
+                    : 'bi-check-circle text-green-600'
                     }`}></i>
                 </div>
               </div>
               <div className="ml-3 flex-1">
                 <h3 className={`text-sm font-medium ${saveMessage.includes('Error')
-                    ? 'text-red-800'
-                    : 'text-green-800'
+                  ? 'text-red-800'
+                  : 'text-green-800'
                   }`}>
                   {saveMessage.includes('Error') ? 'Error' : 'Success'}
                 </h3>
                 <p className={`text-sm mt-1 ${saveMessage.includes('Error')
-                    ? 'text-red-700'
-                    : 'text-green-700'
+                  ? 'text-red-700'
+                  : 'text-green-700'
                   }`}>
                   {saveMessage}
                 </p>
@@ -547,8 +547,8 @@ const Settings = () => {
               <button
                 onClick={() => setSaveMessage('')}
                 className={`flex-shrink-0 ml-4 transition-colors ${saveMessage.includes('Error')
-                    ? 'text-red-400 hover:text-red-600'
-                    : 'text-green-400 hover:text-green-600'
+                  ? 'text-red-400 hover:text-red-600'
+                  : 'text-green-400 hover:text-green-600'
                   }`}
               >
                 <i className="bi bi-x-lg"></i>
@@ -573,8 +573,8 @@ const Settings = () => {
               <nav className="space-y-1">
                 <button
                   className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-left transition-all duration-300 ${activeTab === 'general'
-                      ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg transform scale-105'
-                      : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                    ? 'bg-gradient-to-r from-green-500 to-emerald-600 text-white shadow-lg transform scale-105'
+                    : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   onClick={() => setActiveTab('general')}
                 >
@@ -583,8 +583,8 @@ const Settings = () => {
                 </button>
                 <button
                   className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-left transition-all duration-300 ${activeTab === 'security'
-                      ? 'bg-gradient-to-r from-red-500 to-pink-600 text-white shadow-lg transform scale-105'
-                      : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                    ? 'bg-gradient-to-r from-red-500 to-pink-600 text-white shadow-lg transform scale-105'
+                    : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   onClick={() => setActiveTab('security')}
                 >
@@ -593,8 +593,8 @@ const Settings = () => {
                 </button>
                 <button
                   className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-left transition-all duration-300 ${activeTab === 'notifications'
-                      ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg transform scale-105'
-                      : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                    ? 'bg-gradient-to-r from-blue-500 to-indigo-600 text-white shadow-lg transform scale-105'
+                    : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   onClick={() => setActiveTab('notifications')}
                 >
@@ -603,8 +603,8 @@ const Settings = () => {
                 </button>
                 <button
                   className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-left transition-all duration-300 ${activeTab === 'backup'
-                      ? 'bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-lg transform scale-105'
-                      : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                    ? 'bg-gradient-to-r from-purple-500 to-violet-600 text-white shadow-lg transform scale-105'
+                    : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   onClick={() => setActiveTab('backup')}
                 >
@@ -613,8 +613,8 @@ const Settings = () => {
                 </button>
                 <button
                   className={`w-full flex items-center space-x-3 px-4 py-3 rounded-xl text-left transition-all duration-300 ${activeTab === 'system'
-                      ? 'bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-lg transform scale-105'
-                      : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
+                    ? 'bg-gradient-to-r from-orange-500 to-amber-600 text-white shadow-lg transform scale-105'
+                    : 'text-gray-700 hover:bg-gray-50 hover:text-gray-900'
                     }`}
                   onClick={() => setActiveTab('system')}
                 >
@@ -630,17 +630,17 @@ const Settings = () => {
         <div className="flex-1">
           <div className="bg-white rounded-2xl shadow-xl border border-gray-200 overflow-hidden">
             <div className={`px-6 py-4 border-b border-gray-200 ${activeTab === 'general' ? 'bg-gradient-to-r from-green-50 to-emerald-50' :
-                activeTab === 'security' ? 'bg-gradient-to-r from-red-50 to-pink-50' :
-                  activeTab === 'notifications' ? 'bg-gradient-to-r from-blue-50 to-indigo-50' :
-                    activeTab === 'backup' ? 'bg-gradient-to-r from-purple-50 to-violet-50' :
-                      'bg-gradient-to-r from-orange-50 to-amber-50'
+              activeTab === 'security' ? 'bg-gradient-to-r from-red-50 to-pink-50' :
+                activeTab === 'notifications' ? 'bg-gradient-to-r from-blue-50 to-indigo-50' :
+                  activeTab === 'backup' ? 'bg-gradient-to-r from-purple-50 to-violet-50' :
+                    'bg-gradient-to-r from-orange-50 to-amber-50'
               }`}>
               <h3 className="text-xl font-bold text-gray-900 flex items-center space-x-2">
                 <i className={`bi ${activeTab === 'general' ? 'bi-gear text-green-600' :
-                    activeTab === 'security' ? 'bi-shield-lock text-red-600' :
-                      activeTab === 'notifications' ? 'bi-bell text-blue-600' :
-                        activeTab === 'backup' ? 'bi-cloud-arrow-up text-purple-600' :
-                          'bi-info-circle text-orange-600'
+                  activeTab === 'security' ? 'bi-shield-lock text-red-600' :
+                    activeTab === 'notifications' ? 'bi-bell text-blue-600' :
+                      activeTab === 'backup' ? 'bi-cloud-arrow-up text-purple-600' :
+                        'bi-info-circle text-orange-600'
                   } text-xl`}></i>
                 <span>
                   {activeTab === 'general' ? 'General Settings' :

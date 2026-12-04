@@ -18,7 +18,7 @@ const MaterialsList = React.memo(() => {
   // API Configuration
   const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
     (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) ||
-    'https://api.vmms.ethiopianitpark.et/api';
+    'http://localhost:5000/api';
 
   // Enhanced State Management for Application Tracking
   const [materials, setMaterials] = useState([]);
@@ -1886,8 +1886,8 @@ const MaterialsList = React.memo(() => {
           <button
             onClick={() => setFilterMaterialType('all')}
             className={`px-6 py-3 rounded-lg font-medium transition-all flex items-center space-x-2 ${filterMaterialType === 'all'
-                ? 'bg-gray-900 text-white shadow-lg'
-                : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+              ? 'bg-gray-900 text-white shadow-lg'
+              : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
               }`}
           >
             <i className="bi bi-grid-3x3"></i>
@@ -1900,8 +1900,8 @@ const MaterialsList = React.memo(() => {
           <button
             onClick={() => setFilterMaterialType('entry')}
             className={`px-6 py-3 rounded-lg font-medium transition-all flex items-center space-x-2 ${filterMaterialType === 'entry'
-                ? 'bg-green-600 text-white shadow-lg'
-                : 'bg-green-50 text-green-700 hover:bg-green-100'
+              ? 'bg-green-600 text-white shadow-lg'
+              : 'bg-green-50 text-green-700 hover:bg-green-100'
               }`}
           >
             <i className="bi bi-arrow-down-circle"></i>
@@ -1914,8 +1914,8 @@ const MaterialsList = React.memo(() => {
           <button
             onClick={() => setFilterMaterialType('dispensing')}
             className={`px-6 py-3 rounded-lg font-medium transition-all flex items-center space-x-2 ${filterMaterialType === 'dispensing'
-                ? 'bg-blue-600 text-white shadow-lg'
-                : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
+              ? 'bg-blue-600 text-white shadow-lg'
+              : 'bg-blue-50 text-blue-700 hover:bg-blue-100'
               }`}
           >
             <i className="bi bi-arrow-up-circle"></i>

@@ -19,7 +19,7 @@ const MaterialsListTenant = React.memo(() => {
   // API Configuration
   const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
     (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) ||
-    'https://api.vmms.ethiopianitpark.et/api';
+    'http://localhost:5000/api';
 
   // Enhanced State Management for Application Tracking
   const [materials, setMaterials] = useState([]);
@@ -1528,7 +1528,7 @@ const MaterialsListTenant = React.memo(() => {
                     <div>
                       <label className="text-sm font-medium text-gray-600">Due Date</label>
                       <p className={`font-medium ${new Date(selectedMaterial.due_date) < new Date() && selectedMaterial.status === 'pending'
-                          ? 'text-red-600' : 'text-gray-900'
+                        ? 'text-red-600' : 'text-gray-900'
                         }`}>
                         {new Date(selectedMaterial.due_date).toLocaleDateString()}
                         {selectedMaterial.due_time && ` at ${selectedMaterial.due_time}`}

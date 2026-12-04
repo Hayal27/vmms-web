@@ -36,6 +36,8 @@ import VisitorDashboard from '../../domains/visitors/pages/VisitorDashboard';
 import VisitorRegistration from '../../domains/visitors/pages/VisitorRegistration';
 import VisitorCheckIn from '../../domains/visitors/pages/VisitorCheckIn';
 import VisitorsList from '../../domains/visitors/pages/VisitorsList';
+import ITPCVisitorApplications from '../../domains/visitors/pages/ITPCVisitorApplications';
+import TenantVisitorApplications from '../../domains/visitors/pages/TenantVisitorApplications';
 
 const AppRouter = () => {
   // Centralized route configuration to avoid hardcoded duplication
@@ -88,6 +90,8 @@ const AppRouter = () => {
     { path: "/visitors/dashboard", element: <VisitorDashboard /> },
     { path: "/visitors/register", element: <VisitorRegistration /> },
     { path: "/visitors/checkin", element: <VisitorCheckIn /> },
+    { path: "/visitors/itpc-applications", element: <ITPCVisitorApplications /> },
+    { path: "/visitors-tenant", element: <TenantVisitorApplications /> },
     
     // Placeholder & Coming Soon Routes
     { path: "/messages", element: (

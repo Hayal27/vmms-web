@@ -120,7 +120,7 @@ const ExportData = () => {
       await new Promise(resolve => setTimeout(resolve, 2000));
 
       // In real implementation, this would call your export API
-      // const response = await axios.post('https://api.vmms.ethiopianitpark.et/api/export', exportData);
+      // const response = await axios.post('http://localhost:5000/api/export', exportData);
 
       // Simulate file download
       const filename = `${exportConfig.dataType}_export_${new Date().toISOString().split('T')[0]}.${exportConfig.format}`;

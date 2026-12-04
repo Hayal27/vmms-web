@@ -28,7 +28,7 @@ var vite_config_default = defineConfig({
     open: true,
     proxy: {
       "/api": {
-        target: "https://api.vmms.ethiopianitpark.et",
+        target: "http://localhost:5000",
         changeOrigin: true,
         secure: false,
         configure: (proxy, _options) => {

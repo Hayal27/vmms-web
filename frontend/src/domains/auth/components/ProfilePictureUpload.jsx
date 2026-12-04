@@ -103,7 +103,7 @@ const ProfilePictureUpload = ({ token, onUploadSuccess, onCancel, sidebarState: 
       formData.append("user_id", state.user);
 
       const response = await Axios.post(
-        "https://api.vmms.ethiopianitpark.et/api/uploadProfilePicture",
+        "http://localhost:5000/api/uploadProfilePicture",
         formData,
         {
           headers: {
@@ -260,8 +260,8 @@ const ProfilePictureUpload = ({ token, onUploadSuccess, onCancel, sidebarState: 
                   <label
                     htmlFor="file-upload"
                     className={`flex flex-col items-center justify-center w-full h-64 border-2 border-dashed rounded-xl cursor-pointer transition-all duration-200 ${uploading
-                        ? 'border-slate-300 bg-slate-50 cursor-not-allowed'
-                        : 'border-blue-300 bg-blue-50 hover:bg-blue-100 hover:border-blue-400'
+                      ? 'border-slate-300 bg-slate-50 cursor-not-allowed'
+                      : 'border-blue-300 bg-blue-50 hover:bg-blue-100 hover:border-blue-400'
                       }`}
                   >
                     <div className="flex flex-col items-center justify-center pt-5 pb-6">

@@ -701,8 +701,8 @@ const MenuPermissions = () => {
     if (searchTerm.trim()) {
       const searchLower = searchTerm.toLowerCase();
       filteredItems = filteredItems.filter(item =>
-        item.name.toLowerCase().includes(searchLower) ||
-        item.path.toLowerCase().includes(searchLower) ||
+        (item.name && item.name.toLowerCase().includes(searchLower)) ||
+        (item.path && item.path.toLowerCase().includes(searchLower)) ||
         (item.file_name && item.file_name.toLowerCase().includes(searchLower)) ||
         (item.icon && item.icon.toLowerCase().includes(searchLower))
       );
@@ -749,19 +749,56 @@ const MenuPermissions = () => {
 
   // Build hierarchical menu structure for permissions
   const buildHierarchicalMenuStructure = () => {
-    const filteredItems = getFilteredPermissionsItems();
-    const rootItems = filteredItems.filter(item => !item.parent_id);
+    const allItems = permissionMatrix.menuItems || [];
+    const searchActive = Boolean(permissionsSearchTerm.trim());
 
-    return rootItems.map(rootItem => {
-      const childItems = filteredItems
+    if (!searchActive) {
+      const rootItems = allItems.filter(item => !item.parent_id);
+      return rootItems.map(rootItem => ({
+        ...rootItem,
+        children: allItems
+          .filter(item => item.parent_id === rootItem.id)
+          .sort((a, b) => a.sort_order - b.sort_order)
+      })).sort((a, b) => a.sort_order - b.sort_order);
+    }
+
+    const matchedItems = getFilteredPermissionsItems();
+    const matchedIds = new Set(matchedItems.map(item => item.id));
+    const matchedParentIds = new Set(
+      matchedItems.filter(item => item.parent_id).map(item => item.parent_id)
+    );
+
+    const rootItems = allItems.filter(
+      item => !item.parent_id && (matchedIds.has(item.id) || matchedParentIds.has(item.id))
+    );
+
+    const tree = rootItems.map(rootItem => {
+      const matchingChildren = matchedItems
         .filter(item => item.parent_id === rootItem.id)
         .sort((a, b) => a.sort_order - b.sort_order);
+
+      // If only the parent name/path matched, keep its sub-items accessible
+      const childItems = matchingChildren.length > 0
+        ? matchingChildren
+        : allItems
+            .filter(item => item.parent_id === rootItem.id)
+            .sort((a, b) => a.sort_order - b.sort_order);
 
       return {
         ...rootItem,
         children: childItems
       };
-    }).sort((a, b) => a.sort_order - b.sort_order);
+    });
+
+    // Preserve any matched child whose parent is missing/inactive so nothing is hidden
+    const rootIdSet = new Set(rootItems.map(r => r.id));
+    matchedItems.forEach(item => {
+      if (item.parent_id && !rootIdSet.has(item.parent_id)) {
+        tree.push({ ...item, children: [] });
+      }
+    });
+
+    return tree.sort((a, b) => a.sort_order - b.sort_order);
   };
 
   // Clear all search filters
@@ -2232,7 +2269,8 @@ const MenuPermissions = () => {
                             const paginatedItems = hierarchicalStructure.slice(startIndex, endIndex);
 
                             return paginatedItems.map(parentItem => {
-                              const isExpanded = expandedMenus.has(parentItem.id);
+                              const hasSearchAutoExpand = Boolean(permissionsSearchTerm.trim() && parentItem.children.length > 0);
+                              const isExpanded = expandedMenus.has(parentItem.id) || hasSearchAutoExpand;
                               const childCount = parentItem.children.length;
 
                               return (

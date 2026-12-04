@@ -6,7 +6,9 @@ yarn-error.log*
 pnpm-debug.log*
 lerna-debug.log*
 
-# Environment files (keep .env for development)
+# Environment files (keep .env for development, never commit .env.local secrets)
+.env.local
+.env.*.local
 
 # Build outputs
 dist/

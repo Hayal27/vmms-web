@@ -3,9 +3,14 @@ const express = require("express");
 const cors = require("cors");
 const session = require("express-session");
 const cookieParser = require("cookie-parser");
+const fs = require("fs");
 const path = require("path");
 const helmet = require("helmet");
 require('dotenv').config();
+const localEnvPath = path.resolve(__dirname, '.env.local');
+if (fs.existsSync(localEnvPath)) {
+  require('dotenv').config({ path: localEnvPath, override: true });
+}
 
 const userRoutes = require("./routes/userRoutes.js");
 const employeeRoutes = require("./routes/employeeRoutes.js");
@@ -24,6 +29,8 @@ const visitorRoutes = require("./routes/visitorRoutes.js");
 const notificationRoutes = require("./routes/notificationRoutes.js");
 const gatePassRoutes = require("./routes/gatePassRoutes.js");
 const zoneRoutes = require("./routes/zoneRoutes.js");
+const publicAuthRoutes = require("./routes/publicAuthRoutes.js");
+const publicRequestRoutes = require("./routes/publicRequestRoutes.js");
 
 const authMiddleware = require("./middleware/authMiddleware.js");
 const loggingMiddleware = require("./middleware/loggingMiddleware.js");
@@ -51,9 +58,13 @@ const corsOptions = {
   origin: function (origin, callback) {
     const allowedOrigins = [
       AppConfig.server.frontendUrl,
+      process.env.PUBLIC_PORTAL_URL || 'http://localhost:5174',
       'http://localhost:5173',
       'http://127.0.0.1:5173',
-      'http://0.0.0.0:5173'
+      'http://localhost:5174',
+      'http://127.0.0.1:5174',
+      'http://0.0.0.0:5173',
+      'http://0.0.0.0:5174'
     ];
 
     // In production, be strict about origins
@@ -79,7 +90,8 @@ const corsOptions = {
     "X-Requested-With",
     "Accept",
     "X-CSRF-Token",
-    "X-Tenant-ID"
+    "X-Tenant-ID",
+    "X-Idempotency-Key"
   ],
   credentials: true,
   optionsSuccessStatus: 200,
@@ -129,6 +141,8 @@ app.use("/api/approvals", approvalRoutes);
 app.use("/api/system", configRoutes);
 app.use("/api/dynamic-config", dynamicConfigRoutes);
 app.use("/api/visitors", visitorRoutes);
+app.use("/api/public/auth", publicAuthRoutes);
+app.use("/api/public/requests", publicRequestRoutes);
 app.use("/api/notifications", notificationRoutes);
 app.use("/api/gate-pass", gatePassRoutes);
 app.use("/api/zones", zoneRoutes);
@@ -182,5 +196,19 @@ app.listen(PORT, AppConfig.server.host, async () => {
     await createAttachmentsTable();
   } catch(e) {
     console.error("Failed to run createAttachmentsTable", e);
+  }
+
+  try {
+    const migratePublicVisitorsLms = require('./scripts/migrate_public_visitors_lms');
+    await migratePublicVisitorsLms();
+  } catch(e) {
+    console.error("Failed to run migratePublicVisitorsLms", e);
+  }
+
+  try {
+    const migrateVisitorGatePassDetails = require('./scripts/migrate_visitor_gate_pass_details');
+    await migrateVisitorGatePassDetails();
+  } catch(e) {
+    console.error("Failed to run migrateVisitorGatePassDetails", e);
   }
 });

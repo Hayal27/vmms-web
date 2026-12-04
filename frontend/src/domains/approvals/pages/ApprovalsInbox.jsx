@@ -20,7 +20,7 @@ const ApprovalsInbox = () => {
   // API Configuration
   const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
     (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) ||
-    'https://api.vmms.ethiopianitpark.et/api';
+    'http://localhost:5000/api';
 
   // State Management
   const [materials, setMaterials] = useState([]);
@@ -507,8 +507,8 @@ const ApprovalsInbox = () => {
       render: (value, row) => (
         <div className="flex items-center space-x-3">
           <div className={`w-10 h-10 rounded-lg flex items-center justify-center text-white ${selectedMaterial?.id === row.id && showDetailPanel
-              ? 'bg-gradient-to-br from-blue-600 to-purple-700 ring-2 ring-blue-300'
-              : 'bg-gradient-to-br from-blue-500 to-purple-600'
+            ? 'bg-gradient-to-br from-blue-600 to-purple-700 ring-2 ring-blue-300'
+            : 'bg-gradient-to-br from-blue-500 to-purple-600'
             }`}>
             <i className="bi bi-box-seam"></i>
           </div>
@@ -755,8 +755,8 @@ const ApprovalsInbox = () => {
                 }
               }}
               className={`px-4 py-2 border rounded-lg flex items-center space-x-2 transition-colors ${showDetailPanel
-                  ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
-                  : 'border-gray-300 text-gray-700 hover:bg-gray-50'
+                ? 'bg-blue-600 text-white border-blue-600 hover:bg-blue-700'
+                : 'border-gray-300 text-gray-700 hover:bg-gray-50'
                 }`}
             >
               <i className={`bi ${showDetailPanel ? 'bi-eye-slash' : 'bi-eye'}`}></i>
@@ -792,7 +792,7 @@ const ApprovalsInbox = () => {
                       <div key={notification.id} className="p-3 border-b border-gray-100 hover:bg-gray-50">
                         <div className="flex items-start space-x-2">
                           <div className={`w-2 h-2 rounded-full mt-2 ${notification.severity === 'critical' ? 'bg-red-500' :
-                              notification.severity === 'high' ? 'bg-orange-500' : 'bg-yellow-500'
+                            notification.severity === 'high' ? 'bg-orange-500' : 'bg-yellow-500'
                             }`}></div>
                           <div className="flex-1">
                             <p className="font-medium text-sm text-gray-900">{notification.title}</p>
@@ -1189,7 +1189,7 @@ const ApprovalsInbox = () => {
                             <div>
                               <label className="text-sm font-medium text-gray-600">Due Date</label>
                               <p className={`font-medium ${new Date(selectedMaterial.due_date) < new Date() && selectedMaterial.status === 'pending'
-                                  ? 'text-red-600' : 'text-gray-900'
+                                ? 'text-red-600' : 'text-gray-900'
                                 }`}>
                                 {new Date(selectedMaterial.due_date).toLocaleDateString()}
                                 {selectedMaterial.due_time && ` at ${selectedMaterial.due_time}`}
@@ -1198,7 +1198,7 @@ const ApprovalsInbox = () => {
                             <div>
                               <label className="text-sm font-medium text-gray-600">Time Remaining</label>
                               <p className={`text-sm ${new Date(selectedMaterial.due_date) < new Date() && selectedMaterial.status === 'pending'
-                                  ? 'text-red-600 font-semibold' : 'text-gray-600'
+                                ? 'text-red-600 font-semibold' : 'text-gray-600'
                                 }`}>
                                 {(() => {
                                   const now = new Date();
@@ -1580,8 +1580,8 @@ const ApprovalsInbox = () => {
                 {selectedMaterial.status !== 'pending' && (
                   <div className="flex items-center space-x-2 px-4 py-2 bg-gray-100 rounded-lg">
                     <i className={`bi ${selectedMaterial.status === 'approved' ? 'bi-check-circle text-green-600' :
-                        selectedMaterial.status === 'rejected' ? 'bi-x-circle text-red-600' :
-                          'bi-clock text-gray-600'
+                      selectedMaterial.status === 'rejected' ? 'bi-x-circle text-red-600' :
+                        'bi-clock text-gray-600'
                       }`}></i>
                     <span className="text-sm font-medium text-gray-700">
                       {selectedMaterial.status === 'approved' ? 'Material Approved' :
@@ -1679,8 +1679,8 @@ const ApprovalsInbox = () => {
           <div className="bg-white h-full rounded-l-2xl shadow-2xl overflow-hidden flex flex-col">
             {/* Modal Header */}
             <div className={`p-6 rounded-t-lg ${statusModalData.action === 'approve'
-                ? 'bg-[linear-gradient(100deg,rgb(22,40,79)_2%,rgb(12,124,146)_100%)]'
-                : 'bg-[linear-gradient(100deg,rgb(22,40,79)_2%,rgb(12,124,146)_100%)]'
+              ? 'bg-[linear-gradient(100deg,rgb(22,40,79)_2%,rgb(12,124,146)_100%)]'
+              : 'bg-[linear-gradient(100deg,rgb(22,40,79)_2%,rgb(12,124,146)_100%)]'
               } text-white`}>
               <div className="flex items-center justify-between">
                 <div className="flex items-center space-x-3">
@@ -1764,8 +1764,8 @@ const ApprovalsInbox = () => {
 
               {/* Confirmation Message */}
               <div className={`p-4 rounded-lg mb-6 ${statusModalData.action === 'approve'
-                  ? 'bg-green-50 border border-green-200'
-                  : 'bg-red-50 border border-red-200'
+                ? 'bg-green-50 border border-green-200'
+                : 'bg-red-50 border border-red-200'
                 }`}>
                 <div className="flex items-start space-x-3">
                   <i className={`bi ${statusModalData.action === 'approve' ? 'bi-info-circle text-green-600' : 'bi-exclamation-triangle text-red-600'
@@ -1804,8 +1804,8 @@ const ApprovalsInbox = () => {
                     (statusModalData.action === 'reject' && (!statusModalData.reason || statusModalData.reason.trim() === ''))
                   }
                   className={`px-6 py-2 rounded-lg text-white font-medium transition-colors flex items-center space-x-2 ${statusModalData.action === 'approve'
-                      ? 'bg-green-600 hover:bg-green-700 disabled:bg-green-400'
-                      : 'bg-red-600 hover:bg-red-700 disabled:bg-red-400'
+                    ? 'bg-green-600 hover:bg-green-700 disabled:bg-green-400'
+                    : 'bg-red-600 hover:bg-red-700 disabled:bg-red-400'
                     } disabled:cursor-not-allowed`}
                 >
                   {processingAction === statusModalData.material?.id ? (

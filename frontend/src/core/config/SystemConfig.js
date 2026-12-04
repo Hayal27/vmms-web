@@ -59,7 +59,7 @@ export const SystemConfig = {
     description: 'Visitor & Material Management System for Ethiopian IT Park Corporation',
     client: 'Ethiopian IT Park Corporation (EITPC)',
     environment: import.meta.env.MODE,
-    apiBaseUrl: getEnvVar('VITE_API_BASE_URL', 'https://api.vmms.ethiopianitpark.et/api'),
+    apiBaseUrl: getEnvVar('VITE_API_BASE_URL', 'http://localhost:5000/api'),
     websocketUrl: getEnvVar('VITE_WEBSOCKET_URL', 'ws://localhost:5000'),
     supportedLanguages: ['en', 'am'],
     defaultLanguage: getEnvVar('VITE_DEFAULT_LANGUAGE', 'en'),
@@ -81,7 +81,7 @@ export const SystemConfig = {
 
   // API Configuration
   api: {
-    baseUrl: getEnvVar('VITE_API_BASE_URL', 'https://api.vmms.ethiopianitpark.et/api'),
+    baseUrl: getEnvVar('VITE_API_BASE_URL', 'http://localhost:5000/api'),
     timeout: parseInt(getEnvVar('VITE_API_TIMEOUT', '10000')),
     retryAttempts: parseInt(getEnvVar('VITE_API_RETRY_ATTEMPTS', '3')),
     retryDelay: parseInt(getEnvVar('VITE_API_RETRY_DELAY', '1000')),

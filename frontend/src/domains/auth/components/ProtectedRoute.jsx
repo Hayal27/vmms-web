@@ -65,13 +65,17 @@ const ProtectedRoute = ({ children, path }) => {
   const isTenantRoute = isTenantStaff && [
     '/material-dashboard-tenant',
     '/materials-list-tenant',
-    '/material-registration-tenant'
+    '/material-registration-tenant',
+    '/visitors-tenant'
   ].includes(routePath);
   
   // Admin bypass
   const isAdmin = state.role_id === 1 || state.role_id === 2;
   
-  const hasPermission = isEssentialRoute || isTenantRoute || isAdmin || hasViewPermission(routePath);
+  // Strictly block tenant staff from ITPC Administration Visitor Applications
+  const isBlockedTenantOnItpc = isTenantStaff && routePath === '/visitors/itpc-applications';
+
+  const hasPermission = !isBlockedTenantOnItpc && (isEssentialRoute || isTenantRoute || isAdmin || hasViewPermission(routePath));
 
   if (!hasPermission) {
     console.log('🚫 ProtectedRoute: Access denied for path:', routePath);

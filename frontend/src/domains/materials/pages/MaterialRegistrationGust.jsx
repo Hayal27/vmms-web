@@ -21,7 +21,7 @@ const MaterialRegistrationGust = () => {
   // Configuration
   const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
     (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) ||
-    'https://api.vmms.ethiopianitpark.et/api';
+    'http://localhost:5000/api';
 
   // Stepper Configuration
   const steps = [
@@ -191,7 +191,7 @@ const MaterialRegistrationGust = () => {
         if (attachment) {
           try {
             const formDataUpload = new FormData();
-            
+
             // Backend expects images in 'photos' and pdfs in 'documents'
             if (attachment.type.startsWith('image/')) {
               formDataUpload.append('photos', attachment);

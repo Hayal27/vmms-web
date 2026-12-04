@@ -17,7 +17,7 @@ const MaterialDashboardTenant = () => {
   // API Configuration
   const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) ||
     (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) ||
-    'https://api.vmms.ethiopianitpark.et/api';
+    'http://localhost:5000/api';
 
   // State Management
   const [dashboardData, setDashboardData] = useState({
@@ -1066,14 +1066,14 @@ const MaterialDashboardTenant = () => {
           <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
             {dashboardData.alerts.map(alert => (
               <Card key={alert.id} className={`p-4 border-l-4 ${alert.severity === 'critical' ? 'border-red-500 bg-red-50' :
-                  alert.severity === 'high' ? 'border-orange-500 bg-orange-50' :
-                    'border-yellow-500 bg-yellow-50'
+                alert.severity === 'high' ? 'border-orange-500 bg-orange-50' :
+                  'border-yellow-500 bg-yellow-50'
                 }`}>
                 <div className="flex items-center justify-between">
                   <div className="flex items-center space-x-3">
                     <i className={`bi ${alert.type === 'security' ? 'bi-shield-exclamation' :
-                        alert.type === 'overdue' ? 'bi-clock' :
-                          'bi-exclamation-triangle'
+                      alert.type === 'overdue' ? 'bi-clock' :
+                        'bi-exclamation-triangle'
                       } text-lg ${alert.severity === 'critical' ? 'text-red-600' :
                         alert.severity === 'high' ? 'text-orange-600' :
                           'text-yellow-600'
@@ -1217,8 +1217,8 @@ const MaterialDashboardTenant = () => {
                 <button
                   onClick={() => { setMaterialType('all'); setCurrentPage(1); }}
                   className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors ${materialType === 'all'
-                      ? 'bg-[#0c4a6e] text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-[#0c4a6e] text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                 >
                   All Types
@@ -1226,8 +1226,8 @@ const MaterialDashboardTenant = () => {
                 <button
                   onClick={() => { setMaterialType('entry'); setCurrentPage(1); }}
                   className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${materialType === 'entry'
-                      ? 'bg-[#075985] text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-[#075985] text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                 >
                   <i className="bi bi-box-arrow-in-down"></i>
@@ -1236,8 +1236,8 @@ const MaterialDashboardTenant = () => {
                 <button
                   onClick={() => { setMaterialType('dispensing'); setCurrentPage(1); }}
                   className={`px-3 py-1 rounded-lg text-sm font-medium transition-colors flex items-center gap-1 ${materialType === 'dispensing'
-                      ? 'bg-[#0369a1] text-white'
-                      : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
+                    ? 'bg-[#0369a1] text-white'
+                    : 'bg-gray-100 text-gray-700 hover:bg-gray-200'
                     }`}
                 >
                   <i className="bi bi-box-arrow-up"></i>
@@ -1400,8 +1400,8 @@ const MaterialDashboardTenant = () => {
                       key={page}
                       onClick={() => setCurrentPage(page)}
                       className={`px-3 py-1 rounded-lg text-sm ${currentPage === page
-                          ? 'bg-[#0c4a6e] text-white'
-                          : 'border border-gray-300 hover:bg-gray-50'
+                        ? 'bg-[#0c4a6e] text-white'
+                        : 'border border-gray-300 hover:bg-gray-50'
                         }`}
                     >
                       {page}

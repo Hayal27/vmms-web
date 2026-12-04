@@ -1,0 +1,681 @@
+import React, { useState, useEffect } from 'react';
+import { useNavigate } from 'react-router-dom';
+import { useTheme } from '../../../shared/services/ThemeService';
+import Stepper, { StepperNavigation, StepContent } from '../../../shared/components/molecules/Stepper';
+import Badge from '../../../shared/components/atoms/Badge';
+import QRCode from '../../../shared/components/atoms/QRCode';
+import { Card } from '../../../shared/components/molecules';
+import axios from 'axios';
+
+/**
+ * Tenant Material Entry Application Form
+ * Simplified 2-step form for tenant companies
+ */
+const MaterialRegistrationTenant = () => {
+  console.log('🎨 MaterialRegistrationTenant: Component rendering...');
+  const navigate = useNavigate();
+  const { getThemeClasses } = useTheme();
+  console.log('🎨 MaterialRegistrationTenant: Hooks initialized');
+  
+  // Configuration
+  const API_BASE_URL = (typeof import.meta !== 'undefined' && import.meta.env?.VITE_API_URL) || 
+                       (typeof process !== 'undefined' && process.env?.REACT_APP_API_URL) || 
+                       'http://localhost:5000/api';
+
+  // Stepper Configuration
+  const steps = [
+    {
+      id: 'basic-info',
+      title: 'Basic Information',
+      description: 'Company details and schedule',
+      icon: 'bi-info-circle'
+    },
+    {
+      id: 'materials',
+      title: 'List of Materials',
+      description: 'Add materials to register',
+      icon: 'bi-box-seam'
+    },
+    {
+      id: 'confirm',
+      title: 'Confirm & Submit',
+      description: 'Review and submit',
+      icon: 'bi-check-circle'
+    }
+  ];
+
+  // State Management
+  const [currentStep, setCurrentStep] = useState(0);
+  const [formData, setFormData] = useState({
+    company_name: '',
+    due_date: '',
+    due_time: '',
+    vehicle_plate_no: '',
+    material_items: [],
+    tenant_id: null
+  });
+  
+  // Current material item being added
+  const [currentItem, setCurrentItem] = useState({
+    item_name: '',
+    measurement: '',
+    quantity: '',
+    is_returnable: false,
+    is_non_returnable: false,
+    description: ''
+  });
+  
+  const [errors, setErrors] = useState({});
+  const [loading, setLoading] = useState(false);
+  const [submittedData, setSubmittedData] = useState(null);
+  const [userInfo, setUserInfo] = useState(null);
+
+  // Load user info and tenant on mount
+  useEffect(() => {
+    console.log('🔄 MaterialRegistrationTenant: useEffect running - loading user info');
+    const loadUserInfo = () => {
+      try {
+        const userStr = localStorage.getItem('user');
+        if (userStr) {
+          const user = JSON.parse(userStr);
+          setUserInfo(user);
+          
+          // Auto-fill tenant info if available
+          if (user.tenant_id) {
+            console.log('✅ Auto-filling tenant info:', { tenant_id: user.tenant_id, tenant_name: user.tenant_name });
+            setFormData(prev => ({
+              ...prev,
+              tenant_id: user.tenant_id,
+              company_name: user.tenant_name || ''
+            }));
+          } else {
+            console.log('⚠️ No tenant_id found in user data');
+          }
+        }
+      } catch (error) {
+        console.error('Error loading user info:', error);
+      }
+    };
+    
+    loadUserInfo();
+  }, []);
+
+  // Form Handlers
+  const updateFormData = (field, value) => {
+    setFormData(prev => ({ ...prev, [field]: value }));
+    if (errors[field]) {
+      setErrors(prev => ({ ...prev, [field]: null }));
+    }
+  };
+
+  const validateStep = (stepIndex) => {
+    const stepErrors = {};
+    
+    switch (stepIndex) {
+      case 0: // Basic Information
+        if (!formData.company_name) stepErrors.company_name = 'Company name is required';
+        if (!formData.due_date) stepErrors.due_date = 'Due date is required';
+        break;
+        
+      case 1: // List of Materials
+        if (formData.material_items.length === 0) {
+          stepErrors.material_items = 'At least one material item is required';
+        }
+        break;
+        
+      case 2: // Confirm
+        break;
+    }
+    
+    setErrors(stepErrors);
+    return Object.keys(stepErrors).length === 0;
+  };
+
+  const handleNext = () => {
+    if (validateStep(currentStep)) {
+      setCurrentStep(prev => Math.min(prev + 1, steps.length - 1));
+    }
+  };
+
+  const handlePrevious = () => {
+    setCurrentStep(prev => Math.max(prev - 1, 0));
+  };
+
+  const handleSubmit = async () => {
+    setLoading(true);
+    
+    try {
+      const token = localStorage.getItem('token') || 
+                    sessionStorage.getItem('token') || 
+                    localStorage.getItem('vmms_auth_token');
+      
+      if (!token) {
+        throw new Error('No authentication token found. Please login first.');
+      }
+
+      // Prepare data for tenant material registration
+      const materialData = {
+        company_name: formData.company_name,
+        due_date: formData.due_date,
+        due_time: formData.due_time || null,
+        vehicle_plate_no: formData.vehicle_plate_no || null,
+        tenant_id: formData.tenant_id,
+        material_items: formData.material_items,
+        is_tenant_entry: true // Flag to indicate this is a tenant self-registration
+      };
+
+      console.log('Tenant material data being sent:', materialData);
+
+      // Call backend API
+      const response = await axios.post(
+        `${API_BASE_URL}/materials/tenant`,
+        materialData,
+        {
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          timeout: 10000
+        }
+      );
+      
+      console.log('API response:', response.data);
+      
+      if (response.data.success) {
+        const { id, tracking_number, qr_code } = response.data.data;
+        
+        setSubmittedData({
+          id,
+          tracking_number,
+          qr_code,
+          ...materialData,
+          status: 'pending'
+        });
+      } else {
+        throw new Error(response.data.message || 'Backend returned unsuccessful response');
+      }
+      
+    } catch (error) {
+      console.error('Registration failed:', error);
+      
+      if (error.response) {
+        const status = error.response.status;
+        const message = error.response.data?.message || error.response.data?.error || 'Server error';
+        
+        if (status === 401) {
+          alert('Authentication failed. Please login again.');
+        } else if (status === 403) {
+          alert('Access denied. You do not have permission to register materials.');
+        } else if (status === 400) {
+          alert(`Invalid data: ${message}`);
+        } else {
+          alert(`Request failed (${status}): ${message}`);
+        }
+      } else if (error.request) {
+        alert('Network error. Please check your internet connection and try again.');
+      } else {
+        alert(`Error: ${error.message}`);
+      }
+    } finally {
+      setLoading(false);
+    }
+  };
+  
+  // Material Item Management
+  const updateCurrentItem = (field, value) => {
+    setCurrentItem(prev => ({ ...prev, [field]: value }));
+  };
+
+  const addMaterialItem = () => {
+    if (!currentItem.item_name || !currentItem.measurement || !currentItem.quantity) {
+      alert('Please fill in all required fields: Name, Measurement, and Quantity');
+      return;
+    }
+
+    const newItem = {
+      ...currentItem,
+      id: Date.now(),
+      quantity: parseInt(currentItem.quantity)
+    };
+
+    updateFormData('material_items', [...formData.material_items, newItem]);
+
+    setCurrentItem({
+      item_name: '',
+      measurement: '',
+      quantity: '',
+      is_returnable: false,
+      is_non_returnable: false,
+      description: ''
+    });
+
+    if (errors.material_items) {
+      setErrors(prev => ({ ...prev, material_items: null }));
+    }
+  };
+
+  const removeMaterialItem = (itemId) => {
+    updateFormData('material_items', formData.material_items.filter(item => item.id !== itemId));
+  };
+
+  const editMaterialItem = (itemId) => {
+    const item = formData.material_items.find(i => i.id === itemId);
+    if (item) {
+      setCurrentItem(item);
+      removeMaterialItem(itemId);
+    }
+  };
+
+  // Step Content Renderers
+  const renderBasicInfo = () => {
+    console.log('📋 Rendering Basic Info step');
+    return (
+    <StepContent title="Basic Information" description="Company details and delivery schedule">
+      <div className="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div className="md:col-span-2">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Company Name *
+          </label>
+          <input
+            type="text"
+            value={formData.company_name}
+            onChange={(e) => updateFormData('company_name', e.target.value)}
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+              errors.company_name ? 'border-red-500' : 'border-gray-300'
+            }`}
+            placeholder="Enter company name"
+          />
+          {errors.company_name && <p className="text-red-500 text-sm mt-1">{errors.company_name}</p>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Due Date *
+          </label>
+          <input
+            type="date"
+            value={formData.due_date}
+            onChange={(e) => updateFormData('due_date', e.target.value)}
+            className={`w-full px-3 py-2 border rounded-lg focus:ring-2 focus:ring-blue-500 ${
+              errors.due_date ? 'border-red-500' : 'border-gray-300'
+            }`}
+          />
+          {errors.due_date && <p className="text-red-500 text-sm mt-1">{errors.due_date}</p>}
+        </div>
+
+        <div>
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Due Time
+          </label>
+          <input
+            type="time"
+            value={formData.due_time}
+            onChange={(e) => updateFormData('due_time', e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+          />
+        </div>
+
+        <div className="md:col-span-2">
+          <label className="block text-sm font-medium text-gray-700 mb-2">
+            Vehicle Plate Number (Optional)
+          </label>
+          <input
+            type="text"
+            value={formData.vehicle_plate_no}
+            onChange={(e) => updateFormData('vehicle_plate_no', e.target.value)}
+            className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+            placeholder="e.g., AA-12345"
+          />
+        </div>
+      </div>
+    </StepContent>
+  );
+  };
+
+  const renderMaterialsList = () => {
+    console.log('📦 Rendering Materials List step');
+    return (
+    <StepContent title="List of Materials" description="Add materials to be registered">
+      <div className="space-y-6">
+        {/* Add Material Item Form */}
+        <div className="bg-blue-50 border border-blue-200 rounded-lg p-4">
+          <h4 className="font-semibold text-gray-900 mb-4">Add Material Item</h4>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Name of Material *
+              </label>
+              <input
+                type="text"
+                value={currentItem.item_name}
+                onChange={(e) => updateCurrentItem('item_name', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                placeholder="Enter material name"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Measurement (Unit) *
+              </label>
+              <input
+                type="text"
+                value={currentItem.measurement}
+                onChange={(e) => updateCurrentItem('measurement', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                placeholder="e.g., kg, pcs, liters"
+              />
+            </div>
+
+            <div>
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Quantity *
+              </label>
+              <input
+                type="number"
+                value={currentItem.quantity}
+                onChange={(e) => updateCurrentItem('quantity', e.target.value)}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                placeholder="Enter quantity"
+                min="1"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Type (Optional)
+              </label>
+              <div className="flex gap-4">
+                <label className="flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={currentItem.is_returnable}
+                    onChange={(e) => updateCurrentItem('is_returnable', e.target.checked)}
+                    className="mr-2"
+                  />
+                  <span className="text-sm text-gray-700">Returnable</span>
+                </label>
+                <label className="flex items-center">
+                  <input
+                    type="checkbox"
+                    checked={currentItem.is_non_returnable}
+                    onChange={(e) => updateCurrentItem('is_non_returnable', e.target.checked)}
+                    className="mr-2"
+                  />
+                  <span className="text-sm text-gray-700">Non-Returnable</span>
+                </label>
+              </div>
+            </div>
+
+            <div className="md:col-span-2">
+              <label className="block text-sm font-medium text-gray-700 mb-2">
+                Description (Optional)
+              </label>
+              <textarea
+                value={currentItem.description}
+                onChange={(e) => updateCurrentItem('description', e.target.value)}
+                rows={2}
+                className="w-full px-3 py-2 border border-gray-300 rounded-lg focus:ring-2 focus:ring-blue-500"
+                placeholder="Additional details about this material"
+              />
+            </div>
+
+            <div className="md:col-span-2">
+              <button
+                type="button"
+                onClick={addMaterialItem}
+                className="w-full px-4 py-2 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500"
+              >
+                <i className="bi bi-plus-circle mr-2"></i>
+                Add Material Item
+              </button>
+            </div>
+          </div>
+        </div>
+
+        {/* Display Added Materials */}
+        {errors.material_items && (
+          <p className="text-red-500 text-sm">{errors.material_items}</p>
+        )}
+        
+        {formData.material_items.length > 0 && (
+          <div>
+            <h4 className="font-semibold text-gray-900 mb-3">Added Materials ({formData.material_items.length})</h4>
+            <div className="space-y-2">
+              {formData.material_items.map((item, index) => (
+                <div key={item.id} className="flex items-center justify-between p-4 bg-gray-50 border border-gray-200 rounded-lg">
+                  <div className="flex-1">
+                    <div className="flex items-center gap-2">
+                      <span className="font-medium text-gray-900">{index + 1}. {item.item_name}</span>
+                      {item.is_returnable && (
+                        <span className="px-2 py-1 text-xs bg-green-100 text-green-800 rounded">Returnable</span>
+                      )}
+                      {item.is_non_returnable && (
+                        <span className="px-2 py-1 text-xs bg-orange-100 text-orange-800 rounded">Non-Returnable</span>
+                      )}
+                    </div>
+                    <p className="text-sm text-gray-600 mt-1">
+                      Quantity: {item.quantity} {item.measurement}
+                    </p>
+                    {item.description && (
+                      <p className="text-sm text-gray-500 mt-1">{item.description}</p>
+                    )}
+                  </div>
+                  <div className="flex gap-2">
+                    <button
+                      onClick={() => editMaterialItem(item.id)}
+                      className="px-3 py-1 text-sm text-blue-600 hover:bg-blue-50 rounded"
+                    >
+                      <i className="bi bi-pencil"></i>
+                    </button>
+                    <button
+                      onClick={() => removeMaterialItem(item.id)}
+                      className="px-3 py-1 text-sm text-red-600 hover:bg-red-50 rounded"
+                    >
+                      <i className="bi bi-trash"></i>
+                    </button>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+    </StepContent>
+  );
+  };
+
+  const renderConfirmation = () => {
+    console.log('✅ Rendering Confirmation step');
+    return (
+    <StepContent title="Review & Confirm" description="Review all information before submitting">
+      <div className="space-y-6">
+        <Card className="p-4">
+          <h4 className="font-semibold text-gray-900 mb-3">Basic Information</h4>
+          <div className="space-y-2 text-sm">
+            <div className="flex justify-between">
+              <span className="text-gray-600">Company Name:</span>
+              <span className="font-medium">{formData.company_name}</span>
+            </div>
+            <div className="flex justify-between">
+              <span className="text-gray-600">Due Date:</span>
+              <span>{formData.due_date} {formData.due_time && `at ${formData.due_time}`}</span>
+            </div>
+            {formData.vehicle_plate_no && (
+              <div className="flex justify-between">
+                <span className="text-gray-600">Vehicle Plate No:</span>
+                <span className="font-mono">{formData.vehicle_plate_no}</span>
+              </div>
+            )}
+          </div>
+        </Card>
+
+        <Card className="p-4">
+          <h4 className="font-semibold text-gray-900 mb-3">Materials ({formData.material_items.length})</h4>
+          <div className="space-y-2">
+            {formData.material_items.map((item, index) => (
+              <div key={item.id} className="p-3 bg-gray-50 rounded-lg">
+                <p className="font-medium text-gray-900">{index + 1}. {item.item_name}</p>
+                <p className="text-sm text-gray-600">Quantity: {item.quantity} {item.measurement}</p>
+                {(item.is_returnable || item.is_non_returnable) && (
+                  <div className="flex gap-2 mt-1">
+                    {item.is_returnable && (
+                      <span className="px-2 py-0.5 text-xs bg-green-100 text-green-800 rounded">Returnable</span>
+                    )}
+                    {item.is_non_returnable && (
+                      <span className="px-2 py-0.5 text-xs bg-orange-100 text-orange-800 rounded">Non-Returnable</span>
+                    )}
+                  </div>
+                )}
+                {item.description && (
+                  <p className="text-sm text-gray-500 mt-1">{item.description}</p>
+                )}
+              </div>
+            ))}
+          </div>
+        </Card>
+      </div>
+    </StepContent>
+  );
+  };
+
+  const renderSuccessView = () => {
+    console.log('🎉 Rendering Success View');
+    return (
+    <div className="space-y-6">
+      <div className="bg-green-50 border-2 border-green-200 rounded-lg p-6 text-center">
+        <div className="flex justify-center mb-4">
+          <div className="w-16 h-16 bg-green-500 rounded-full flex items-center justify-center">
+            <i className="bi bi-check-lg text-white text-3xl"></i>
+          </div>
+        </div>
+        <h2 className="text-2xl font-bold text-green-900 mb-2">Material Registered Successfully!</h2>
+        <p className="text-green-700">Your material entry has been registered in the system.</p>
+      </div>
+
+      <Card className="p-6 bg-blue-50 border-blue-200">
+        <h3 className="text-xl font-semibold text-gray-900 mb-4">Tracking Information</h3>
+        <div className="grid grid-cols-1 md:grid-cols-2 gap-4">
+          <div>
+            <label className="text-sm font-medium text-gray-600">Material ID</label>
+            <p className="text-lg font-mono font-semibold text-gray-900">{submittedData.id}</p>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-600">Tracking Number</label>
+            <p className="text-lg font-mono font-semibold text-blue-600">{submittedData.tracking_number}</p>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-600">Status</label>
+            <Badge variant="warning" className="mt-1">Pending Approval</Badge>
+          </div>
+          <div>
+            <label className="text-sm font-medium text-gray-600">Submitted At</label>
+            <p className="text-gray-900">{new Date().toLocaleString()}</p>
+          </div>
+        </div>
+        
+        {submittedData.qr_code && (
+          <div className="mt-6 text-center">
+            <label className="text-sm font-medium text-gray-600 block mb-2">QR Code for Gate Pass</label>
+            <QRCode value={submittedData.qr_code} size={200} />
+          </div>
+        )}
+      </Card>
+
+      <div className="flex gap-4 justify-center">
+        <button
+          onClick={() => {
+            setSubmittedData(null);
+            setCurrentStep(0);
+            setFormData({
+              company_name: userInfo?.tenant_name || '',
+              due_date: '',
+              due_time: '',
+              vehicle_plate_no: '',
+              material_items: [],
+              tenant_id: userInfo?.tenant_id || null
+            });
+          }}
+          className="px-6 py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 focus:ring-2 focus:ring-blue-500"
+        >
+          <i className="bi bi-plus-circle mr-2"></i>
+          Register Another Material
+        </button>
+        <button
+          onClick={() => navigate('/materials')}
+          className="px-6 py-3 bg-gray-600 text-white rounded-lg hover:bg-gray-700 focus:ring-2 focus:ring-gray-500"
+        >
+          <i className="bi bi-list-ul mr-2"></i>
+          View All Materials
+        </button>
+      </div>
+    </div>
+  );
+  };
+
+  // Main Render
+  console.log('🎨 MaterialRegistrationTenant: Rendering main component', { 
+    currentStep, 
+    submittedData: !!submittedData,
+    formDataValid: !!formData,
+    materialItemsCount: formData.material_items.length 
+  });
+  
+  if (submittedData) {
+    console.log('✅ Rendering success view');
+    return (
+      <div className={`min-h-screen ${getThemeClasses('bg', 'secondary')} p-6`}>
+        <div className="mb-8">
+          <h1 className="text-3xl font-bold text-gray-900">Material Registration - Tenant</h1>
+          <p className="text-gray-600 mt-2">Tenant material entry application</p>
+        </div>
+        <Card className="p-6">
+          {renderSuccessView()}
+        </Card>
+      </div>
+    );
+  }
+
+  console.log('📝 Rendering form view - Step:', currentStep);
+  
+  return (
+    <div className={`min-h-screen ${getThemeClasses('bg', 'secondary')} p-6`}>
+      {/* Header */}
+      <div className="mb-8">
+        <h1 className="text-3xl font-bold text-gray-900">Material Registration - Tenant</h1>
+        <p className="text-gray-600 mt-2">Register materials for your company</p>
+      </div>
+
+      {/* Stepper - Separate Card */}
+      <Card className="p-6 mb-8">
+        <Stepper
+          steps={steps}
+          currentStep={currentStep}
+          showNumbers={true}
+          showLabels={true}
+        />
+      </Card>
+
+      {/* Step Content - Separate Card */}
+      <Card className="p-6">
+        {currentStep === 0 && renderBasicInfo()}
+        {currentStep === 1 && renderMaterialsList()}
+        {currentStep === 2 && renderConfirmation()}
+
+        {/* Navigation */}
+        <StepperNavigation
+          currentStep={currentStep}
+          totalSteps={steps.length}
+          onPrevious={handlePrevious}
+          onNext={handleNext}
+          onSubmit={handleSubmit}
+          nextDisabled={loading}
+          submitDisabled={loading}
+          submitLabel={loading ? 'Submitting...' : 'Submit Application'}
+        />
+      </Card>
+    </div>
+  );
+};
+
+export default MaterialRegistrationTenant;

@@ -83,7 +83,7 @@ const AuthProvider = ({ children }) => {
 
   const login = async (credentials) => {
     try {
-      const response = await Axios.post("https://api.vmms.ethiopianitpark.et/login", credentials);
+      const response = await Axios.post("http://localhost:5000/login", credentials);
       if (response.data.success) {
         const { token, user } = response.data;
         setStoredValue("vmms_auth_token", token);

@@ -19,7 +19,7 @@ import { ConfigManager } from '../../core/config/SystemConfig.js';
  */
 class HttpClient {
   constructor(baseURL = null, options = {}) {
-    this.baseURL = baseURL || ConfigManager.get('app.apiBaseUrl', 'https://api.vmms.ethiopianitpark.et/api');
+    this.baseURL = baseURL || ConfigManager.get('app.apiBaseUrl', 'http://localhost:5000/api');
     this.timeout = options.timeout || ConfigManager.get('api.timeout', 30000);
     this.retryAttempts = options.retryAttempts || ConfigManager.get('api.retryAttempts', 3);
     this.retryDelay = options.retryDelay || ConfigManager.get('api.retryDelay', 1000);

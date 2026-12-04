@@ -14,7 +14,7 @@ cp .env.example .env  # Edit with your settings
 # Start development server
 npm start
 
-# Server runs on https://api.vmms.ethiopianitpark.et
+# Server runs on http://localhost:5000
 ```
 
 ## 🏗️ Architecture
@@ -248,7 +248,7 @@ pm2 logs vmms-backend
 
 ```bash
 # Health check endpoint
-curl https://api.vmms.ethiopianitpark.et/health
+curl http://localhost:5000/health
 
 # Expected response
 {
@@ -308,7 +308,7 @@ mysql -u root -p vmms < models/vmms.sql
 
 ```bash
 npm run dev
-# Server runs on https://api.vmms.ethiopianitpark.et
+# Server runs on http://localhost:5000
 ```
 
 - dotenv 16.4.5 - Environment variables
@@ -437,7 +437,7 @@ Proprietary - Ethiopian IT Park Corporation
 import axios from "axios";
 
 const api = axios.create({
-  baseURL: "https://api.vmms.ethiopianitpark.et/api",
+  baseURL: "http://localhost:5000/api",
   withCredentials: true,
 });
 

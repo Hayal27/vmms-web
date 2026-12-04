@@ -1,0 +1,127 @@
+pipeline {
+    agent any
+
+    options {
+        buildDiscarder(logRotator(numToKeepStr: '10'))
+        timeout(time: 1, unit: 'HOURS')
+        timestamps()
+    }
+
+    environment {
+        DOCKER_REGISTRY = credentials('docker-registry-credentials')
+        CPANEL_HOST = credentials('cpanel-host')
+        CPANEL_USER = credentials('cpanel-user')
+        CPANEL_PASSWORD = credentials('cpanel-password')
+        CPANEL_DOMAIN = credentials('cpanel-domain')
+        DOCKER_IMAGE_FRONTEND = "${DOCKER_REGISTRY}/vmms-frontend:${BUILD_NUMBER}"
+        DOCKER_IMAGE_FRONTEND_LATEST = "${DOCKER_REGISTRY}/vmms-frontend:latest"
+    }
+
+    stages {
+        stage('Checkout') {
+            steps {
+                script {
+                    echo "Checking out frontend source code..."
+                    checkout scm
+                }
+            }
+        }
+
+        stage('Build Frontend') {
+            steps {
+                script {
+                    echo "Building frontend Docker image..."
+                    sh '''
+                        docker build -t ${DOCKER_IMAGE_FRONTEND} .
+                        docker tag ${DOCKER_IMAGE_FRONTEND} ${DOCKER_IMAGE_FRONTEND_LATEST}
+                    '''
+                }
+            }
+        }
+
+        stage('Test Frontend') {
+            steps {
+                script {
+                    echo "Running frontend tests..."
+                    sh '''
+                        docker run --rm ${DOCKER_IMAGE_FRONTEND} npm test || true
+                    '''
+                }
+            }
+        }
+
+        stage('Push to Registry') {
+            steps {
+                script {
+                    echo "Pushing frontend image to Docker registry..."
+                    sh '''
+                        docker push ${DOCKER_IMAGE_FRONTEND}
+                        docker push ${DOCKER_IMAGE_FRONTEND_LATEST}
+                    '''
+                }
+            }
+        }
+
+        stage('Deploy to cPanel') {
+            steps {
+                script {
+                    echo "Deploying frontend to cPanel server..."
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no ${CPANEL_USER}@${CPANEL_HOST} << 'EOF'
+                            cd /home/${CPANEL_USER}/public_html/vmms/frontend
+                            
+                            # Pull latest image
+                            docker pull ${DOCKER_IMAGE_FRONTEND_LATEST}
+                            
+                            # Stop old container
+                            docker-compose down || true
+                            
+                            # Start new container
+                            docker-compose up -d
+                            
+                            # Wait for service to be ready
+                            sleep 10
+                        EOF
+                    '''
+                }
+            }
+        }
+
+        stage('Health Check') {
+            steps {
+                script {
+                    echo "Verifying frontend health..."
+                    sh '''
+                        ssh -o StrictHostKeyChecking=no ${CPANEL_USER}@${CPANEL_HOST} << 'EOF'
+                            # Check if frontend is responding
+                            curl -f http://localhost:3001/ || exit 1
+                        EOF
+                    '''
+                }
+            }
+        }
+
+        stage('Cleanup') {
+            steps {
+                script {
+                    echo "Cleaning up dangling images..."
+                    sh '''
+                        docker image prune -f || true
+                    '''
+                }
+            }
+        }
+    }
+
+    post {
+        always {
+            echo "Frontend deployment pipeline completed"
+        }
+        success {
+            echo "✅ Frontend deployed successfully!"
+        }
+        failure {
+            echo "❌ Frontend deployment failed!"
+        }
+    }
+}

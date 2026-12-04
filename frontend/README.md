@@ -341,7 +341,7 @@ server {
 
     # API proxy to backend
     location /api {
-        proxy_pass https://api.vmms.ethiopianitpark.et;
+        proxy_pass http://localhost:5000;
         proxy_http_version 1.1;
         proxy_set_header Upgrade $http_upgrade;
         proxy_set_header Connection 'upgrade';
@@ -419,7 +419,7 @@ VITE_APP_VERSION=3.0.0
 VITE_APP_DESCRIPTION=Visitor & Material Management System
 
 # API Configuration
-VITE_API_BASE_URL=https://api.vmms.ethiopianitpark.et/api
+VITE_API_BASE_URL=http://localhost:5000/api
 VITE_WEBSOCKET_URL=ws://localhost:5000
 VITE_API_TIMEOUT=30000
 

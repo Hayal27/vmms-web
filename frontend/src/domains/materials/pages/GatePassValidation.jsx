@@ -4,6 +4,7 @@ import { useTheme } from '../../../shared/services/ThemeService';
 import Badge from '../../../shared/components/atoms/Badge';
 import QRCode from '../../../shared/components/atoms/QRCode';
 import { Card } from '../../../shared/components/molecules';
+import VisitorCheckIn from '../../visitors/pages/VisitorCheckIn';
 
 /**
  * Gate Pass / QR Validation Page (for guard kiosk)
@@ -22,6 +23,8 @@ const GatePassValidation = () => {
   const [loading, setLoading] = useState(false);
   const [error, setError] = useState(null);
   const [recentScans, setRecentScans] = useState([]);
+  const [passCategory, setPassCategory] = useState('visitor'); // 'visitor' or 'material'
+  const [visitorJumpCode, setVisitorJumpCode] = useState('');
 
   // Mock material data for validation
   const mockMaterials = {
@@ -94,8 +97,19 @@ const GatePassValidation = () => {
     }
   };
 
-  // Validate material by QR code
+  // Validate material by QR code (or route visitor QR/pass codes to Visitor Gate Pass terminal)
   const validateMaterial = async (qrCode) => {
+    const trimmed = String(qrCode || '').trim();
+    const looksLikeVisitorPass =
+      /^(VIS|ITPC|GP|EITPC-BG)-/i.test(trimmed) ||
+      (trimmed.startsWith('{') && /visitor_id|visitor_number|gate_pass_code|badge_number/.test(trimmed));
+
+    if (looksLikeVisitorPass) {
+      setVisitorJumpCode(trimmed);
+      setPassCategory('visitor');
+      return;
+    }
+
     setLoading(true);
     setError(null);
     
@@ -204,6 +218,40 @@ const GatePassValidation = () => {
 
   return (
     <div className={`min-h-screen ${getThemeClasses('bg', 'secondary')} p-6`}>
+      {/* Pass Category Switcher */}
+      <div className="flex justify-center mb-6">
+        <div className="bg-white rounded-xl p-1 shadow-sm border inline-flex gap-1">
+          <button
+            type="button"
+            onClick={() => setPassCategory('visitor')}
+            className={`px-5 py-2.5 rounded-lg text-xs font-bold transition-colors ${
+              passCategory === 'visitor'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            <i className="bi bi-person-badge me-2"></i>
+            Visitor & Public Gate Pass
+          </button>
+          <button
+            type="button"
+            onClick={() => setPassCategory('material')}
+            className={`px-5 py-2.5 rounded-lg text-xs font-bold transition-colors ${
+              passCategory === 'material'
+                ? 'bg-blue-600 text-white'
+                : 'text-gray-600 hover:text-gray-900'
+            }`}
+          >
+            <i className="bi bi-box-seam me-2"></i>
+            Material Gate Pass
+          </button>
+        </div>
+      </div>
+
+      {passCategory === 'visitor' ? (
+        <VisitorCheckIn initialCode={visitorJumpCode} />
+      ) : (
+        <>
       {/* Header */}
       <div className="mb-8 text-center">
         <h1 className="text-4xl font-bold text-gray-900 mb-2">Gate Pass Validation</h1>
@@ -493,6 +541,8 @@ const GatePassValidation = () => {
             </button>
           </div>
         </div>
+      )}
+        </>
       )}
     </div>
   );
